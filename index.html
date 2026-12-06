@@ -265,9 +265,12 @@ if(!window.claude&&/^https?:$/.test(location.protocol))fetch('/api/health').then
  downloads={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:/\.json$/.test(filename)?'application/json':'text/html'}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:'saved'}}};
  $('#codeBox').classList.remove('hide');$('#code').value=S.code||'';aiNote();if(S.game&&!$('#game').classList.contains('hide'))render();
 }).catch(()=>{});
+const KI_LINK='https://claude.ai/artifact/Y5TJumn4FaqFo3HabBjyrV';   // claude.ai-Version, in der die KI Fälle erstellt
 setTimeout(aiNote,11000);
 function aiNote(){const n=$('#aiNote');if(sample){n.classList.add('hide');return}
- n.textContent='Die KI ist in dieser Ansicht gerade nicht erreichbar. Öffne die App direkt auf claude.ai, um neue Fälle zu erstellen. Den Beispielfall und gespeicherte Fälle kannst du trotzdem spielen.';n.classList.remove('hide')}
+ n.textContent='Die KI ist in dieser Ansicht nicht erreichbar. Neue Fälle erstellst du in der ';
+ const a=document.createElement('a');a.href=KI_LINK;a.target='_blank';a.rel='noopener';a.textContent='Mordsdinner-App auf claude.ai';
+ n.append(a,'. Dort „Fall als Datei speichern“ und hier mit „Fall laden“ öffnen. Den Beispielfall und gespeicherte Fälle kannst du hier direkt spielen.');n.classList.remove('hide')}
 
 /* ---------- Einstellungen ---------- */
 function syncPlayers(){const c=S.cfg;while(c.players.length<c.count)c.players.push({name:'',note:''});c.players.length=c.count}
