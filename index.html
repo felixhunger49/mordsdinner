@@ -215,9 +215,14 @@ ul.clean{padding-left:1.2em;margin:.3em 0}
 .ov .inner{max-width:760px;margin:0 auto}
 .big{font-size:clamp(22px,4.5vw,34px);font-family:"DM Serif Display",serif;line-height:1.3;white-space:pre-line}
 .stamp{display:inline-block;border:3px solid var(--bad);color:var(--bad);font-weight:700;padding:2px 12px;transform:rotate(-3deg);border-radius:6px;letter-spacing:.02em}
+.legal{text-align:center;padding:28px 16px 36px;font-size:14px}
+.legal button{min-height:0;border:0;background:none;padding:4px 8px;text-decoration:underline;color:inherit;opacity:.7}
+.legaltext h3{margin-top:22px}.legaltext p,.legaltext li{line-height:1.5}
+@media print{.legal{display:none}}
 </style>
 <section id="guest" class="wrap hide"><div class="row" style="justify-content:space-between"><span class="muted small">Gast</span><button class="ghost small" id="btnGuestBack">Zurück</button></div><div id="guestView"></div></section>
 <div id="ov" class="ov hide" role="dialog" aria-modal="true"><div class="inner" id="ovInner"></div></div>
+<footer class="legal muted"><button data-legal="impressum">Impressum</button> · <button data-legal="datenschutz">Datenschutz</button></footer>
 
 <script src="js/firebase-config.js"></script>
 <script src="js/net.js"></script>
@@ -1319,6 +1324,21 @@ $('#ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(b.dataset.votefor){S.votes[b.dataset.voter2]=b.dataset.votefor;save();roomSync({vote:{voter:b.dataset.voter2,target:b.dataset.votefor}});overlay(`<p class="big">Danke! Deine Stimme ist gespeichert.</p><p>Gib das Handy weiter.</p><button data-close="1" class="primary">Schließen</button>`);render()}
  if(b.dataset.big)bigClue(b.dataset.big);
 });
+/* Rechtstexte (Quelle: rechtstexte/rechtstexte.md) */
+const LEGAL_ADR='Felix Hunger<br>Longericher Straße 14<br>41470 Neuss<br>Deutschland',LEGAL_MAIL='felixhunger49@gmail.com';
+const LEGAL={
+impressum:`<h2>Impressum</h2><p>Angaben gemäß § 5 DDG</p><p>${LEGAL_ADR}</p><h3>Kontakt</h3><p>E-Mail: ${LEGAL_MAIL}</p><h3>Umsatzsteuer</h3><p>Gemäß § 19 UStG wird keine Umsatzsteuer berechnet (Kleinunternehmerregelung).</p><h3>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h3><p>Felix Hunger, Anschrift wie oben.</p><h3>Verbraucherstreitbeilegung</h3><p>Ich bin nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>`,
+datenschutz:`<h2>Datenschutzerklärung</h2>
+<h3>1. Verantwortlicher</h3><p>${LEGAL_ADR}<br>E-Mail: ${LEGAL_MAIL}</p>
+<h3>2. Überblick</h3><p>Mordsdinner ist eine Web-App zum Erstellen und Spielen von Krimidinnern. Sie benötigt kein Benutzerkonto. Es werden keine Analyse- oder Werbe-Tracker eingesetzt; Schriftarten werden vom eigenen Webspace geladen (keine Verbindung zu Google Fonts).</p>
+<h3>3. Hosting (GitHub Pages)</h3><p>Die Web-App wird über GitHub Pages bereitgestellt (GitHub Inc., 88 Colin P. Kelly Jr. St., San Francisco, CA 94107, USA). Beim Aufruf verarbeitet GitHub technisch notwendige Daten (IP-Adresse, Zeitpunkt, abgerufene Datei, Browserkennung) in Server-Logfiles, um die Seite auszuliefern und abzusichern. Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an einer sicheren, funktionsfähigen Bereitstellung). Eine Übermittlung in die USA erfolgt auf Grundlage des EU-US Data Privacy Framework.</p>
+<h3>4. Live-Raum (Google Firebase)</h3><p>Für den Live-Raum, über den Gäste ihre Rolle und Hinweise auf dem Handy sehen, wird Google Firebase genutzt (Google Ireland Ltd., Gordon House, Barrow Street, Dublin 4, Irland; Realtime Database und anonyme Anmeldung).</p><ul><li>Beim Beitritt wird eine anonyme Nutzerkennung erzeugt (kein Name, keine E-Mail).</li><li>Im Raum gespeichert werden: Raumcode, Titel und Figurenliste des Falls (einschließlich der von der Spielleitung eingetragenen Vornamen der Mitspielenden), welche anonyme Kennung welche Figur gewählt hat, sowie Rollenhefte und Abstimmungen.</li><li>Rollenhefte und Abstimmungen werden Ende-zu-Ende verschlüsselt übertragen; weder Google noch ich können sie lesen.</li><li>Der Raum wird gelöscht, wenn die Spielleitung ihn schließt.</li><li>Google verarbeitet dabei technisch bedingt die IP-Adresse.</li></ul><p>Rechtsgrundlage: Art. 6 Abs. 1 lit. b DSGVO (Bereitstellung der gewünschten Funktion) bzw. lit. f DSGVO. Eine Übermittlung in die USA ist möglich; sie erfolgt auf Grundlage des EU-US Data Privacy Framework.</p>
+<h3>5. KI-Funktion</h3><p>Fälle werden mit der KI auf claude.ai erstellt. Die KI-Anfragen laufen dort über das eigene claude.ai-Konto der Nutzerin bzw. des Nutzers; verantwortlich ist insoweit Anthropic, es gilt deren Datenschutzerklärung.</p>
+<h3>6. Speicherung im Browser</h3><p>Die App speichert den aktuellen Fall, den Spielstand und die Raumzuordnung im lokalen Speicher (localStorage) des eigenen Geräts. Diese Daten verlassen das Gerät nicht (außer beim Live-Raum, siehe oben) und können über die Browsereinstellungen gelöscht werden. Es werden keine Cookies zu Tracking-Zwecken gesetzt. Rechtsgrundlage: § 25 Abs. 2 Nr. 2 TDDDG (unbedingt erforderlich).</p>
+<h3>7. Deine Rechte</h3><p>Du hast das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit und Widerspruch (Art. 15–21 DSGVO). Wende dich dazu an ${LEGAL_MAIL}. Außerdem kannst du dich bei einer Datenschutz-Aufsichtsbehörde beschweren, z. B. bei der Landesbeauftragten für Datenschutz und Informationsfreiheit Nordrhein-Westfalen.</p>
+<p class="muted small">Stand: Dezember 2026</p>`};
+document.querySelector('footer.legal').addEventListener('click',e=>{const k=e.target.closest('button')?.dataset.legal;if(!k)return;
+ overlay(`<div class="row" style="justify-content:flex-end"><button data-close="1">Schließen</button></div><div class="legaltext">${LEGAL[k]}</div><div class="row" style="margin-top:16px"><button data-close="1" class="primary">Schließen</button></div>`)});
 function bigClue(id){const h=clueBy(id);overlay(`<p><span class="pill">${esc(h.art||'Hinweis')}</span></p><h2>${esc(h.titel)}</h2><p class="big">${esc(h.text)}</p><button data-close="1" class="primary">Schließen</button>`)}
 $('#view').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.termin;if(!k)return;const g=G();g.termin=Object.assign({},g.termin,{[k]:e.target.value});save();render()});
 $('#view').addEventListener('click',async e=>{
