@@ -192,6 +192,8 @@ textarea{min-height:84px;resize:vertical}
 .names button{min-height:64px;text-align:left;line-height:1.25}
 .names button b{display:block;font-size:17px}
 .names button.on{outline:3px solid var(--mark)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.names button:disabled{background:transparent;border-style:dashed}
 .kv{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:4px 14px;margin:0}
 .kv dt{color:var(--muted)}.kv dd{margin:0}
 @media(max-width:600px){.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin-bottom:8px}}
