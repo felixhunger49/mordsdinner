@@ -1,10 +1,12 @@
 # Löscht einmal täglich verlassene Live-Räume (14 Tage ohne Lebenszeichen) aus Firebase.
 # Einmalig nötig: Repository-Secret FIREBASE_SA = Inhalt der Dienstkonto-JSON-Datei aus Firebase.
+# VORERST AUS (nur manuell startbar). Zum Einschalten unter "on:" ergänzen:
+#   schedule:
+#     - cron: '17 3 * * *'
+# und in der Datenschutzerklärung (app.html, LEGAL) das Löschen nach 14 Tagen wieder erwähnen.
 name: Verlassene Räume löschen
 
 on:
-  schedule:
-    - cron: '17 3 * * *'
   workflow_dispatch:
 
 permissions:
