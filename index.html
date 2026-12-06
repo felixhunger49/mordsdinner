@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mordsdinner – KI-Krimidinner</title>
+<meta name="theme-color" content="#7d1730"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Cdefs%3E%3ClinearGradient id=%22b%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%239a1d3b%22/%3E%3Cstop offset=%221%22 stop-color=%22%234f0c1f%22/%3E%3C/linearGradient%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffe08a%22/%3E%3Cstop offset=%221%22 stop-color=%22%23d79a12%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%22512%22 height=%22512%22 fill=%22url%28%23b%29%22/%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22196%22 fill=%22none%22 stroke=%22%23ffffff10%22 stroke-width=%222%22/%3E%3Cg transform=%22rotate%28-18 230 232%29%22%3E%3Ccircle cx=%22230%22 cy=%22232%22 r=%22118%22 fill=%22%232a0814%22 stroke=%22url%28%23g%29%22 stroke-width=%2226%22/%3E%3Ccircle cx=%22230%22 cy=%22232%22 r=%2282%22 fill=%22none%22 stroke=%22%23f6e7c6%22 stroke-width=%226%22 opacity=%22.9%22/%3E%3Cg stroke=%22%23f6e7c6%22 stroke-width=%229%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 fill=%22none%22%3E%3Cpath d=%22M190 182v44a14 14 0 0 0 28 0v-44M204 182v-24M190 182v-24M218 182v-24M204 240v62%22/%3E%3Cpath d=%22M262 158c22 0 34 30 34 58 0 12-8 18-18 18v68M262 158v144%22 opacity=%220%22/%3E%3Cpath d=%22M266 158c-8 14-12 34-12 52h22v92M276 210v-52%22/%3E%3C/g%3E%3C/g%3E%3Cpath d=%22M312 322L408 418%22 stroke=%22url%28%23g%29%22 stroke-width=%2240%22 stroke-linecap=%22round%22 transform=%22rotate%280%29%22/%3E%3Cpath d=%22M312 322L408 418%22 stroke=%22%237a4f06%22 stroke-width=%2240%22 stroke-linecap=%22round%22 opacity=%22.25%22/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mordsdinner">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/* VOICE: gediegen-düster, ein Abend unter Freunden mit einem Mord.
+   IDEA: eine Ermittlungsakte – Beweiskarten, Rollenhefte, ein Stempel.
+   PICTURE: das Formular selbst; oben ein Tisch mit umgestoßenem Glas und gelben Beweismarkern.
+   COLOUR+TYPE: Bordeaux als Feld, weißes Papier, Beweismarker-Gelb als Akzent; DM Serif Display + Source Sans 3.
+   LAYOUT: eine ruhige Spalte, Spielansicht mit Reitern, Overlays für Geheimes. */
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ef,#120c0e);--ink:light-dark(#1a1214,#efe7e8);--muted:light-dark(#685a5e,#b3a3a7);--paper:light-dark(#fff,#1e1518);--line:light-dark(#ddd5d7,#3a2b30);--claret:light-dark(#7d1730,#9e2440);--claret-ink:#fff;--mark:#f2c230;--mark-ink:#1a1214;--ok:light-dark(#1f6b3a,#6fcf8f);--warn:light-dark(#9a5a00,#f2c230);--bad:light-dark(#a3182f,#ff7d8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"DM Serif Display",Georgia,serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(26px,4vw,34px)}h3{font-size:21px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);padding:8px 16px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
+.primary{background:var(--claret);color:var(--claret-ink);border-color:transparent;font-weight:700}
+.ghost{background:transparent}
+.wrap{max-width:880px;margin:0 auto;padding:0 max(4vw,16px)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,26px);margin-bottom:16px}
+.muted{color:var(--muted)}.small{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* Designschliff */
+body{background-image:radial-gradient(70% 320px at 50% -40px,light-dark(#7d173018,#9e244030),transparent)}
+.top{background:linear-gradient(135deg,#4f0c1f,#85192f 55%,#5c0f22);border-bottom:3px solid var(--mark);box-shadow:0 8px 24px -10px #0006}
+.top h1{letter-spacing:.015em;text-shadow:0 2px 0 #0005}
+.top h1::before{content:"KI-KRIMIDINNER";display:block;font:700 11px/1 "Source Sans 3",sans-serif;letter-spacing:.32em;color:var(--mark);margin:0 0 8px;text-shadow:none}
+body:has(#game:not(.hide)) .top{padding:12px 0 10px}
+body:has(#game:not(.hide)) .top p,body:has(#game:not(.hide)) .top svg{display:none}
+body:has(#game:not(.hide)) .top .wrap{grid-template-columns:minmax(0,1fr)}
+body:has(#game:not(.hide)) .top h1{font-size:26px}
+body:has(#game:not(.hide)) .top h1::before{margin-bottom:4px}
+.card{border-radius:18px;box-shadow:0 1px 2px #0001,0 14px 30px -18px #0005}
+button{transition:transform .08s,box-shadow .15s,background .15s}button:active{transform:translateY(1px)}
+.primary{background:linear-gradient(180deg,#9a1d3b,#7d1730);box-shadow:0 3px 0 #4f0c1f,inset 0 1px 0 #ffffff30}
+.primary:active{box-shadow:0 1px 0 #4f0c1f}
+.tabs{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px)}
+.tabs button[aria-selected=true]{box-shadow:0 3px 10px #7d173060}
+#themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#themes button{border-radius:14px;text-align:left;display:flex;gap:10px;align-items:center;min-height:58px;padding:8px 12px;line-height:1.25;font-size:15px}
+#themes .ic{font-size:26px;flex:none}
+#themes button[aria-pressed=true]{background:var(--claret);color:#fff;border-color:var(--mark);box-shadow:0 0 0 2px var(--mark) inset}
+.chips button[aria-pressed=true]{background:var(--claret);border-color:var(--claret);color:#fff}
+@media(max-width:380px){#themes{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--claret);color:var(--claret-ink);padding:22px 0 18px}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:18px;align-items:center}
+.top h1{font-size:clamp(34px,6vw,50px);margin:0}
+.top p{margin:.3em 0 0;opacity:.9;max-width:44ch}
+.top svg{width:100%;height:auto;display:block}
+@media(max-width:600px){.top .wrap{grid-template-columns:minmax(0,1fr) 110px}}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div>
+   <h1>Mordsdinner</h1>
+   <p>Ein Krimidinner, auf eure Runde zugeschnitten. Die KI baut die Tatlogik, prüft, ob der Fall fair lösbar ist, und schreibt danach alle Rollenhefte.</p>
+  </div>
+  <svg viewBox="0 0 220 150" aria-hidden="true">
+   <ellipse cx="110" cy="128" rx="104" ry="14" fill="#000" opacity=".22"/>
+   <ellipse cx="96" cy="104" rx="62" ry="22" fill="#fff"/><ellipse cx="96" cy="102" rx="44" ry="14" fill="#efe9ea"/>
+   <g transform="rotate(-78 160 96)"><path d="M150 60h22l-4 30a7 7 0 0 1-14 0z" fill="#fff" opacity=".9"/><rect x="159" y="90" width="4" height="26" fill="#fff" opacity=".9"/><rect x="150" y="114" width="22" height="4" rx="2" fill="#fff" opacity=".9"/></g>
+   <path d="M122 100c18 6 34 4 52 12c10 5 22 4 32 2c-14 9-34 10-52 6c-14-3-24-8-32-20z" fill="#3d0612"/>
+   <g font-family="Source Sans 3,sans-serif" font-weight="700" font-size="13" text-anchor="middle">
+    <path d="M28 120l12-26 12 26z" fill="#f2c230"/><text x="40" y="117" fill="#1a1214">1</text>
+    <path d="M182 72l12-26 12 26z" fill="#f2c230"/><text x="194" y="69" fill="#1a1214">2</text>
+    <path d="M68 66l10-22 10 22z" fill="#f2c230"/><text x="78" y="63" fill="#1a1214" font-size="11">3</text>
+   </g>
+  </svg>
+ </div>
+</header>
+
+<style>
+#setup{padding-block:22px 40px}
+label.f{display:block;font-weight:600;margin:14px 0 6px}
+input[type=text],select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:9px 12px}
+textarea{min-height:84px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border-radius:999px;min-height:40px;padding:6px 14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper output{font-family:"DM Serif Display",serif;font-size:34px;min-width:2ch;text-align:center}
+.stepper button{width:44px;padding:0;font-size:22px}
+.players{display:grid;gap:8px;margin-top:8px}
+.players .p{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(0,1.3fr);gap:8px;align-items:center}
+.players .n{font-weight:700;color:var(--muted);text-align:right}
+@media(max-width:600px){.players .p{grid-template-columns:22px minmax(0,1fr)}.players .p input:last-child{grid-column:2}}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:14px}
+.check input{width:22px;height:22px;margin-top:2px;accent-color:var(--claret)}
+.notice{border-left:4px solid var(--mark);padding:10px 14px;background:color-mix(in srgb,var(--mark) 14%,transparent);border-radius:0 10px 10px 0}
+</style>
+<main id="setup" class="wrap">
+ <div id="resume" class="card hide">
+  <div class="row" style="justify-content:space-between"><div><strong>Gespeicherter Fall:</strong> <span id="resumeTitle"></span></div><button class="primary" id="btnResume">Weiterspielen</button></div>
+ </div>
+ <div id="aiNote" class="notice hide" style="margin-bottom:16px"></div>
+ <form id="form" class="card" novalidate>
+  <h2>Eure Runde</h2>
+  <div id="codeBox" class="hide"><label class="f" for="code">Zugangscode</label><input type="text" id="code" autocomplete="off" placeholder="Den Code aus deiner Kaufbestätigung"></div>
+  <label class="f">Wie viele spielen mit?</label>
+  <div class="stepper"><button type="button" id="minus" aria-label="Weniger">−</button><output id="count">6</output><button type="button" id="plus" aria-label="Mehr">+</button><span class="muted small">4 bis 12 Personen</span></div>
+  <label class="f">Namen der Gäste <span class="muted small">(optional, mit einer Eigenheit für die Rolle)</span></label>
+  <div id="players" class="players"></div>
+
+  <label class="f">Thema</label>
+  <div id="themes" class="chips"></div>
+  <input type="text" id="customTheme" class="hide" placeholder="Eigenes Thema, z. B. „Abschlussball 1985 in Bochum“" style="margin-top:8px">
+
+  <label class="f">Schwierigkeit</label>
+  <div id="diff" class="chips"></div>
+  <p id="diffInfo" class="muted small" style="margin:.4em 0 0"></p>
+
+  <label class="f">Zielgruppe</label>
+  <div id="aud" class="chips"></div>
+
+  <label class="f" for="dur">Spieldauer</label>
+  <select id="dur"><option value="2">ca. 2 Stunden</option><option value="3" selected>ca. 3 Stunden</option><option value="4">ca. 4 Stunden</option></select>
+
+  <div class="check"><input type="checkbox" id="spar"><label for="spar">Sparmodus: weniger KI-Prüfungen, spart Nutzungsvolumen (ein Entwurf, ein Testdetektiv, Material auf Knopfdruck).</label></div>
+  <div class="check"><input type="checkbox" id="knows" checked><label for="knows">Die Täterin oder der Täter weiß von Anfang an Bescheid und muss bluffen.</label></div>
+
+  <label class="f" for="extra">Wünsche <span class="muted small">(optional)</span></label>
+  <textarea id="extra" placeholder="z. B. „Es ist Saras 40. Geburtstag“, „keine Gift-Morde“, „viel schwarzer Humor“"></textarea>
+
+  <div class="row" style="margin-top:20px">
+   <button type="submit" class="primary" id="btnGen">Fall erstellen</button>
+   <button type="button" class="ghost" id="btnDemo">Beispielfall ansehen</button>
+   <button type="button" class="ghost" id="btnGuest">Ich bin Gast</button>
+   <label class="ghost" style="display:inline-flex;align-items:center;min-height:44px;cursor:pointer;text-decoration:underline">Fall laden<input type="file" id="fileIn" accept=".json,application/json" class="hide"></label>
+  </div>
+ </form>
+</main>
+
+<style>
+#gen{padding-block:26px 40px}
+.steps{list-style:none;padding:0;margin:0 0 12px}
+.steps li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.steps li::before{content:"";width:14px;height:14px;border-radius:50%;margin-top:5px;border:2px solid var(--line)}
+.steps li.run::before{border-color:var(--claret);border-top-color:transparent;animation:spin 1s linear infinite}
+.steps li.done::before{background:var(--ok);border-color:var(--ok)}
+.steps li.fail::before{background:var(--bad);border-color:var(--bad)}
+.steps li.warn::before{background:var(--mark);border-color:var(--mark)}
+.steps small{display:block;color:var(--muted)}
+@keyframes spin{to{transform:rotate(360deg)}}
+#live{font-size:14px;color:var(--muted);min-height:1.5em}
+</style>
+<section id="gen" class="wrap hide">
+ <div class="card">
+  <h2>Der Fall entsteht …</h2>
+  <p class="muted">Das dauert meist 5 bis 10 Minuten. Bitte lass die Seite geöffnet und das Display an.</p>
+  <ol id="steps" class="steps"></ol>
+  <p id="live"></p>
+  <div class="row"><button id="btnAbort">Abbrechen</button></div>
+ </div>
+</section>
+
+<style>
+#game{padding-block:18px 60px}
+.gtitle{margin:6px 0 2px;font-size:clamp(30px,5vw,44px)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0;margin:8px 0 14px;border-bottom:1px solid var(--line)}
+.tabs button{flex:none;border:0;border-radius:999px;background:transparent}
+.tabs button[aria-selected=true]{background:var(--claret);color:var(--claret-ink)}
+.phases{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.phases button{flex:none;scroll-snap-align:start;font-size:14px;min-height:40px}
+.phases button[aria-current=step]{background:var(--ink);color:var(--bg)}
+.phases button.past{opacity:.55}
+.read{font-family:"DM Serif Display",Georgia,serif;font-size:20px;line-height:1.45;border-left:4px solid var(--claret);padding:4px 0 4px 16px;margin:12px 0;white-space:pre-line}
+.clues{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.clue{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px 16px}
+.clue .tag{position:absolute;top:-10px;left:12px;background:var(--mark);color:var(--mark-ink);font-weight:700;font-size:13px;padding:1px 10px;border-radius:4px}
+.clue h4{margin:6px 0 4px;font-size:17px}
+.clue p{margin:0 0 6px;white-space:pre-line}
+.clue .meta{font-size:13px;color:var(--muted)}
+.clue .secret{font-size:14px;border-top:1px dashed var(--line);margin-top:8px;padding-top:8px}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.names button{min-height:64px;text-align:left;line-height:1.25}
+.names button b{display:block;font-size:17px}
+.names button.on{outline:3px solid var(--mark)}
+.kv{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:4px 14px;margin:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0}
+@media(max-width:600px){.kv{grid-template-columns:minmax(0,1fr)}.kv dd{margin-bottom:8px}}
+.score{font-family:"DM Serif Display",serif;font-size:56px;line-height:1}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid currentColor}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--claret)}
+ul.clean{padding-left:1.2em;margin:.3em 0}
+</style>
+<section id="game" class="wrap hide">
+ <div class="row" style="justify-content:space-between"><span class="muted small" id="gsub"></span><button class="ghost small" id="btnNew">Neuer Fall</button></div>
+ <h2 class="gtitle" id="gtitle"></h2>
+ <nav class="tabs" role="tablist" id="tabs"></nav>
+ <div id="view"></div>
+</section>
+
+<style>
+.ov{position:fixed;inset:0;background:var(--bg);z-index:20;overflow-y:auto;padding:24px max(4vw,16px) 40px}
+.ov .inner{max-width:760px;margin:0 auto}
+.big{font-size:clamp(22px,4.5vw,34px);font-family:"DM Serif Display",serif;line-height:1.3;white-space:pre-line}
+.stamp{display:inline-block;border:3px solid var(--bad);color:var(--bad);font-weight:700;padding:2px 12px;transform:rotate(-3deg);border-radius:6px;letter-spacing:.02em}
+</style>
+<section id="guest" class="wrap hide"><div class="row" style="justify-content:space-between"><span class="muted small">Gast</span><button class="ghost small" id="btnGuestBack">Zurück</button></div><div id="guestView"></div></section>
+<div id="ov" class="ov hide" role="dialog" aria-modal="true"><div class="inner" id="ovInner"></div></div>
+
+<script src="js/firebase-config.js"></script>
+<script src="js/net.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const para=v=>esc(v).replace(/\n/g,'<br>');
+const KEY='mordsdinner-v1';
+
+const THEMES=[
+ ['20er','Goldene Zwanziger: Gala im Berliner Varieté 1927'],
+ ['mosel','Weinprobe auf einem Weingut an der Mosel'],
+ ['mafia','Hochzeit einer Mafia-Familie in Neapel, 1958'],
+ ['ski','Eingeschneite Skihütte in den Alpen'],
+ ['schiff','Luxus-Kreuzfahrt auf dem Nil, 1934'],
+ ['burg','Ritterbankett auf einer Burg im Mittelalter'],
+ ['film','Filmpremiere in Hollywood, 1952'],
+ ['raum','Raumstation am Rand des Sonnensystems, 2187'],
+ ['zirkus','Letzte Vorstellung eines Wanderzirkus'],
+ ['eigen','Eigenes Thema']];
+const DIFFS={leicht:['Leicht','Klare Hinweise, eine falsche Fährte. Gut für Krimidinner-Neulinge.'],mittel:['Mittel','Zwei bis drei falsche Fährten, Hinweise müssen kombiniert werden.'],schwer:['Schwer','Raffinierte falsche Fährten, Zeiten und Orte müssen abgeglichen werden.']};
+const AUDS={erwachsene:'Erwachsene',familie:'Familie (ab 12)'};
+const PHASES=['Vorbereitung','Begrüßung','Runde 1','Runde 2','Runde 3','Abstimmung','Auflösung'];
+
+let S={cfg:{count:6,players:[],theme:'mosel',custom:'',diff:'mittel',aud:'erwachsene',dur:'3',knows:true,spar:false,extra:''},game:null,phase:0,votes:{},tab:'leiter'};
+try{const raw=localStorage.getItem(KEY);if(raw){const o=JSON.parse(raw);if(o&&o.cfg)S=Object.assign(S,o)}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+let sample=null,downloads=null,DB=null;
+if(window.claude&&typeof claude.use==='function'){
+ claude.use('sample').then(s=>{sample=s;aiNote()}).catch(()=>aiNote());
+ claude.use('db').then(d=>{DB=d;if(S.game&&!$('#game').classList.contains('hide'))render()}).catch(()=>{});
+ claude.use('downloads').then(d=>{downloads=d;if(S.tab==='export'&&S.game)render()}).catch(()=>{});
+}
+/* Eigenbetrieb: läuft die Seite auf dem eigenen Mordsdinner-Server, kommt die KI von dort */
+let SERVER=false;
+if(!window.claude&&/^https?:$/.test(location.protocol))fetch('/api/health').then(r=>r.ok?r.json():null).then(j=>{
+ if(!j||!j.ok)return;SERVER=true;
+ sample=async(prompt,o={})=>{
+  const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json','x-code':(S.code||'').trim()},body:JSON.stringify({prompt,tier:o.modelTier||'default'}),signal:o.signal});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===429)throw {code:'rate_limited'};
+  if(r.status===401||r.status===402)throw {code:'not_granted',message:d.error||'Zugangscode ungültig oder aufgebraucht.'};
+  if(!r.ok)throw new Error(d.error||'Serverfehler '+r.status);
+  if(o.onText)o.onText({text:d.text});return d};
+ downloads={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:/\.json$/.test(filename)?'application/json':'text/html'}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:'saved'}}};
+ $('#codeBox').classList.remove('hide');$('#code').value=S.code||'';aiNote();if(S.game&&!$('#game').classList.contains('hide'))render();
+}).catch(()=>{});
+setTimeout(aiNote,11000);
+function aiNote(){const n=$('#aiNote');if(sample){n.classList.add('hide');return}
+ n.textContent='Die KI ist in dieser Ansicht gerade nicht erreichbar. Öffne die App direkt auf claude.ai, um neue Fälle zu erstellen. Den Beispielfall und gespeicherte Fälle kannst du trotzdem spielen.';n.classList.remove('hide')}
+
+/* ---------- Einstellungen ---------- */
+function syncPlayers(){const c=S.cfg;while(c.players.length<c.count)c.players.push({name:'',note:''});c.players.length=c.count}
+function renderSetup(){
+ const c=S.cfg;syncPlayers();$('#count').textContent=c.count;
+ $('#players').innerHTML=c.players.map((p,i)=>`<div class="p"><span class="n">${i+1}</span><input type="text" data-i="${i}" data-k="name" value="${esc(p.name)}" placeholder="Name" aria-label="Name Gast ${i+1}"><input type="text" data-i="${i}" data-k="note" value="${esc(p.note)}" placeholder="Eigenheit, z. B. liebt Fußball" aria-label="Eigenheit Gast ${i+1}"></div>`).join('');
+ const TIC={'20er':'🎷',mosel:'🍷',mafia:'🎩',ski:'🎿',schiff:'🚢',burg:'🏰',film:'🎬',raum:'🚀',zirkus:'🎪',eigen:'✨'};
+ $('#themes').innerHTML=THEMES.map(([k,t])=>`<button type="button" data-theme="${k}" aria-pressed="${c.theme===k}"><span class="ic" aria-hidden="true">${TIC[k]||''}</span><span>${esc(t)}</span></button>`).join('');
+ $('#customTheme').classList.toggle('hide',c.theme!=='eigen');$('#customTheme').value=c.custom;
+ $('#diff').innerHTML=Object.entries(DIFFS).map(([k,[t]])=>`<button type="button" data-diff="${k}" aria-pressed="${c.diff===k}">${t}</button>`).join('');
+ $('#diffInfo').textContent=DIFFS[c.diff][1];
+ $('#aud').innerHTML=Object.entries(AUDS).map(([k,t])=>`<button type="button" data-aud="${k}" aria-pressed="${c.aud===k}">${t}</button>`).join('');
+ $('#dur').value=c.dur;$('#knows').checked=c.knows;$('#spar').checked=!!c.spar;$('#extra').value=c.extra;
+ const r=$('#resume');if(S.game){r.classList.remove('hide');$('#resumeTitle').textContent=S.game.titel||''}else r.classList.add('hide');
+}
+$('#minus').onclick=()=>{S.cfg.count=Math.max(4,S.cfg.count-1);renderSetup();save()};
+$('#plus').onclick=()=>{S.cfg.count=Math.min(12,S.cfg.count+1);renderSetup();save()};
+$('#players').addEventListener('input',e=>{const t=e.target;if(t.dataset.i){S.cfg.players[+t.dataset.i][t.dataset.k]=t.value;save()}});
+$('#form').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.theme){S.cfg.theme=b.dataset.theme}else if(b.dataset.diff){S.cfg.diff=b.dataset.diff}else if(b.dataset.aud){S.cfg.aud=b.dataset.aud}else return;
+ save();renderSetup();if(S.cfg.theme==='eigen'&&b.dataset.theme)$('#customTheme').focus()});
+$('#customTheme').oninput=e=>{S.cfg.custom=e.target.value;save()};
+$('#dur').onchange=e=>{S.cfg.dur=e.target.value;save()};
+$('#knows').onchange=e=>{S.cfg.knows=e.target.checked;save()};
+$('#spar').onchange=e=>{S.cfg.spar=e.target.checked;save()};
+$('#extra').oninput=e=>{S.cfg.extra=e.target.value;save()};
+$('#code').oninput=e=>{S.code=e.target.value;save()};
+$('#btnResume').onclick=()=>show('game');
+$('#btnDemo').onclick=()=>{S.game=JSON.parse(JSON.stringify(DEMO));S.phase=0;S.votes={};S.tab='leiter';save();show('game')};
+$('#fileIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const g=JSON.parse(await f.text());if(!g.figuren||!g.hinweise)throw 0;S.game=g;S.phase=0;S.votes={};S.tab='leiter';save();show('game')}catch(x){flash('Diese Datei ist kein Mordsdinner-Fall.')}e.target.value=''};
+function flash(t){const n=$('#aiNote');n.textContent=t;n.classList.remove('hide')}
+
+function show(which){for(const id of['setup','gen','game','guest'])$('#'+id).classList.toggle('hide',id!==which);
+ if(which==='setup')renderSetup();if(which==='game')render();if(which==='guest')guestStart();window.scrollTo(0,0)}
+
+/* ---------- KI-Aufrufe ---------- */
+let ctrl=null;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function parseJSON(t){t=String(t||'').trim();const m=t.match(/```(?:json)?\s*([\s\S]*?)```/);if(m)t=m[1];const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('Kein JSON');return JSON.parse(t.slice(a,b+1))}
+/* höchstens 3 KI-Anfragen gleichzeitig, sonst meldet die KI schnell "ausgelastet" */
+let slots=3;const queue=[];
+const acquire=()=>slots>0?(slots--,Promise.resolve()):new Promise(r=>queue.push(r));
+const release=()=>{const n=queue.shift();if(n)n();else slots++};
+async function ask(prompt,tier,label){
+ let lastCut=false;
+ for(let attempt=0;attempt<5;attempt++){
+  if(ctrl.signal.aborted)throw new Error('abgebrochen');
+  await acquire();
+  try{
+   if(ctrl.signal.aborted)throw new Error('abgebrochen');
+   const p=lastCut?prompt+'\n\nWICHTIG: Deine vorige Antwort war zu lang und wurde abgeschnitten. Schreib diesmal deutlich kürzer, höchstens einen Satz pro Textfeld.':prompt;
+   const r=await sample(p,{modelTier:tier,signal:ctrl.signal,cache:false,onText:({text})=>{if(!ctrl.signal.aborted)$('#live').textContent=`${label}: ${text&&text.length>12?Math.round(text.length/100)/10+' Tsd. Zeichen geschrieben':'denkt nach …'}`}});
+   lastCut=false;
+   if(!r||typeof r.text!=='string')throw new Error('Leere Antwort der KI');
+   if(r.truncated){try{return parseJSON(r.text)}catch(x){lastCut=true;throw new Error('Die Antwort der KI war zu lang')}}
+   return parseJSON(r.text);
+  }catch(e){
+   if(e&&e.code==='not_granted')throw new Error(e.message||'Die KI-Nutzung wurde nicht erlaubt.');
+   if(ctrl.signal.aborted)throw new Error('abgebrochen');
+   if(e&&e.code==='rate_limited'){if(attempt===4)throw new Error('Die KI ist gerade ausgelastet');$('#live').textContent='Kurz warten, die KI ist ausgelastet …';release();await sleep(15000*(attempt+1));await acquire();continue}
+   if(attempt>=2)throw (e instanceof Error?e:new Error(e&&e.message||'KI-Fehler'));
+  }finally{release()}
+ }
+ throw new Error('Die KI hat nach mehreren Versuchen nicht geantwortet');
+}
+const STEP_DEFS=[['kern','Tatlogik entwerfen','Opfer, Täter, Zeitstrahl, Hinweise'],['pruef','Fall prüfen','Struktur, Logik-Lektorat, zwei Testdetektive, Frühlöser-Test'],['heft','Rollenhefte schreiben','ein Heft pro Figur, danach gegengelesen'],['leiter','Spielleitung schreiben','Begrüßung, Runden, Auflösung, Menü'],['paket','Material-Paket','Menükarten, Requisiten, Rätsel, Einladung']];
+function setStep(id,cls,note){const li=document.querySelector(`#steps li[data-s="${id}"]`);if(!li)return;li.className=cls;if(note!==undefined)li.querySelector('small').textContent=note}
+
+function themeText(c){return c.theme==='eigen'?(c.custom.trim()||'Freie Wahl: überrasche uns'):THEMES.find(t=>t[0]===c.theme)[1]}
+function nClues(c){return {leicht:8,mittel:10,schwer:12}[c.diff]+Math.ceil(c.count/2)}
+function kSteps(c){return {leicht:2,mittel:3,schwer:4}[c.diff]}
+function playerList(c){return c.players.map((p,i)=>`${i+1}. ${p.name.trim()||'Gast '+(i+1)}${p.note.trim()?' – Eigenheit: '+p.note.trim():''}`).join('\n')}
+
+const SCHEMA_KERN=`{
+ "titel":"","untertitel":"",
+ "setting":{"ort":"","zeit":"","anlass":"","atmosphaere":""},
+ "ausgangslage":"2-3 Sätze: der EINE Plan des Opfers für diesen Abend, aus dem alle Motive folgen",
+ "orte":[{"name":"","lage":"in welchem Gebäude, Stockwerk, welche Türen und Wege führen wohin"}],
+ "opfer":{"name":"","beschreibung":"","todesursache":"","fundort":"","fundzeit":""},
+ "figuren":[{"id":"c1","name":"","rolle":"","beziehung_zum_opfer":"","oeffentlich":"was alle über die Figur wissen","motiv":"","geheimnis":"","alibi_behauptet":"","alibi_wahrheit":"","ist_taeter":false}],
+ "taeter":"c?",
+ "beweiskette":["2-3 konkrete Spuren, die den Täter DIREKT belasten (Spur am Tatort, Besitz, widerlegte Lüge, Motivbeleg)"],
+ "wahrheit":{"tathergang":"","motiv":"","methode":"","gelegenheit":""},
+ "zeitstrahl":[{"zeit":"21:05","ereignis":"","beteiligte":["c1"]}]
+}`;
+const SCHEMA_HINW=`{
+ "hinweise":[{"id":"h1","runde":1,"titel":"","text":"so wie die Spieler ihn sehen oder hören","art":"Gegenstand|Dokument|Aussage|Beobachtung","bringt_ein":"host oder eine Figuren-ID","bedeutung":"nur für den Spielleiter","belastet":["c?"],"entlastet":["c?"],"falsche_faehrte":false}],
+ "loesungsweg":[{"schritt":1,"hinweise":["h1","h4"],"folgerung":""}],
+ "entlastung":[{"figur":"c1","hinweise":["h7"],"erklaerung":""}]
+}`;
+const KURZ='Fasse dich knapp: jedes Textfeld höchstens zwei kurze Sätze, keine Ausschmückung. Die Antwort muss vollständig sein, lieber kürzer als abgeschnitten.';
+function rahmen(c){
+ const fam=c.aud==='familie';
+ return `RAHMEN
+- Thema/Setting: ${themeText(c)}
+- Spielerinnen und Spieler (${c.count}), Figur c1 gehört zu Spieler 1, c2 zu Spieler 2 usw.:
+${playerList(c)}
+- Spieldauer ca. ${c.dur} Stunden, gespielt in 3 Runden.
+- Schwierigkeit: ${DIFFS[c.diff][0]}. ${c.diff==='leicht'?'Genau eine falsche Fährte, Hinweise klar formuliert.':c.diff==='mittel'?'Zwei bis drei falsche Fährten, mehrere Hinweise müssen kombiniert werden.':'Drei bis vier raffinierte falsche Fährten, Zeiten und Orte müssen abgeglichen werden, Hinweise sind subtil.'}
+- Zielgruppe: ${fam?'Familie mit Kindern ab 12: keine blutigen Details, keine sexuellen Inhalte, keine Drogen, Ton augenzwinkernd.':'Erwachsene: schwarzer Humor erlaubt, aber nichts Explizites.'}
+- ${c.knows?'Die Täterfigur kennt ihre Schuld von Anfang an und muss bluffen.':'Die Täterfigur erfährt erst in der Auflösung, dass sie es war. Ihr Heft enthält deshalb nur Lücken und Verdächtiges (z. B. Blackout, Schlafwandeln), die zur Wahrheit passen.'}
+${c.extra.trim()?'- Wünsche der Gastgeber: '+c.extra.trim():''}`;
+}
+function kernPrompt(c){
+ return `Du bist ein preisgekrönter Autor von Krimidinner-Spielen und ein penibler Logiker. Entwirf Schritt 1 eines neuen Falls: Setting, Opfer, Figuren, Täter, Wahrheit und Zeitstrahl. Die Hinweise kommen in einem späteren Schritt. Schreibe auf Deutsch. ${KURZ} Antworte ausschließlich mit gültigem JSON nach diesem Schema, ohne weiteren Text:
+${SCHEMA_KERN}
+
+${rahmen(c)}
+
+REGELN
+1. Genau ${c.count} Figuren mit den IDs c1 bis c${c.count}. Das Opfer ist KEINE Spielfigur. Figurennamen passen zum Setting; ist am Vornamen eines Spielers ein Geschlecht erkennbar, passt die Figur dazu. Genannte Eigenheiten werden spielerisch eingebaut.
+2. Genau eine Figur hat "ist_taeter": true, ihre ID steht in "taeter". Wähle den Täter nicht nach der naheliegendsten Rolle aus.
+3. Jede unschuldige Figur hat ein glaubwürdiges Motiv UND ein eigenes, peinliches Geheimnis (kein Mord), das sie verdächtig macht.
+4. Der Zeitstrahl rund um die Tat ist lückenlos (8 bis 12 Einträge). Alle wahren Alibis passen zum Zeitstrahl. Das behauptete Alibi des Täters ist eine Lüge, die sich später widerlegen lässt.
+5. Schreibe zuerst die "ausgangslage": Das Opfer hat an diesem Abend genau EINEN Plan (z. B. eine Ankündigung, einen Verkauf, ein neues Testament). Jedes Motiv folgt aus diesem einen Plan und widerspricht ihm nicht. Fehlerbeispiel: Das Opfer will verkaufen und gleichzeitig den Verkauf platzen lassen.
+6. Der Tathergang ist körperlich plausibel: Das Opfer verhält sich nachvollziehbar, der Täter handelt nicht vor Zeugen oder neben dem lebenden Opfer, ohne dass das erklärt ist, und der Verbleib jedes wichtigen Gegenstands ist erklärt (wer hatte ihn wann, wie kam er an den Fundort).
+8. Die "beweiskette" enthält 2-3 Spuren, die den Täter direkt belasten. Keine davon ist ein Merkmal, das der Täter den ganzen Abend sichtbar trägt (Kleidung, Farbe, Berufskleidung). Jede Spur muss aus einem nachvollziehbaren Missgeschick, Zeitdruck oder einem Zufall entstehen. Der Täter legt, wirft oder versteckt belastende Gegenstände NIE selbstständig an seinem eigenen Platz, in seinem Zimmer oder an einem Ort, der nur auf ihn verweist, und niemand hinterlässt ein Beweisstück wie ein Geständnis. Erkläre im Zeitstrahl, wie jedes Beweisstück an seinen Fundort kam. Die Lüge oder das falsche Alibi des Täters klingt für sich allein glaubhaft und widerlegt sich nicht selbst; erst ein anderer Hinweis oder ein Widerspruch zu einer unabhängigen Aussage deckt sie auf.
+7. Wenn eine Figur ein Alibi durch eine andere Person hat, darf diese Person kein Komplize oder Mitwisser ihres Geheimnisses sein. Zwei Figuren dürfen sich nicht gegenseitig das einzige Alibi geben.
+9. "orte" ist der verbindliche Lageplan (4 bis 8 Orte). Jeder Ort, der im Zeitstrahl vorkommt, steht dort mit Gebäude, Türen und Wegen. Ein Ort hat nur EINE Lage. Bewegungen im Zeitstrahl müssen über diese Wege möglich sein, auch abgeschlossene Türen.`;
+}
+function hinwPrompt(c,k){
+ return `Du bist ein preisgekrönter Autor von Krimidinner-Spielen und ein penibler Logiker. Unten steht Schritt 1 eines Falls. Entwirf jetzt die Hinweise, den Lösungsweg und die Entlastungen. Schreibe auf Deutsch. ${KURZ} Antworte ausschließlich mit gültigem JSON nach diesem Schema, ohne weiteren Text:
+${SCHEMA_HINW}
+
+${rahmen(c)}
+
+REGELN FÜR EINEN FAIREN FALL
+1. Genau ${nClues(c)} Hinweise (IDs h1, h2, …), auf die Runden 1 bis 3 verteilt (jede Runde mindestens 3). Jede Figur bringt mindestens einen Hinweis selbst ein ("bringt_ein" = ihre ID), der Rest kommt vom Spielleiter ("host").
+2. Der Täter muss allein aus den Hinweistexten eindeutig ableitbar sein: Der Lösungsweg kombiniert mindestens ${kSteps(c)} verschiedene Hinweise und nutzt mindestens einen Hinweis aus Runde 3. Kein einzelner Hinweis benennt den Täter direkt. Mit den Hinweisen aus Runde 1 allein darf der Täter NICHT sicher bestimmbar sein.
+3. Jede falsche Fährte wird durch einen späteren Hinweis aufgelöst. Jede unschuldige Figur steht in "entlastung" mit mindestens einem Hinweis.
+4. Die Lüge des Täters wird durch Hinweise widerlegt. Kein Hinweis widerspricht Wahrheit oder Zeitstrahl.
+5. Hinweistexte sind konkret (Zettel, Quittungen, Beobachtungen mit Uhrzeiten, Gegenstände). "bedeutung" erklärt in einem Satz, was der Hinweis wirklich zeigt.
+6. Kein Hinweis erlaubt ein Ausschlussverfahren auf einen Blick, z. B. eine Liste, auf der alle Figuren außer einer stehen, oder eine fehlende Seite, die nur noch eine Person betreffen kann.
+7. Kein Hinweis aus Runde 1 passt nur auf eine einzige Figur, ihren Beruf, ihre Kleidung oder ihre Farben. Sichtbare Merkmale des Täters spielen in keinem Hinweis eine Rolle, und der Täter lenkt nie selbst die Aufmerksamkeit darauf.
+8. Jeder Punkt der "beweiskette" wird zu mindestens einem Hinweis in Runde 2 oder 3. Der Lösungsweg stützt sich auf mindestens zwei dieser direkt belastenden Hinweise. Der Täter darf NICHT nur dadurch übrig bleiben, dass alle anderen entlastet werden. Verteile die belastenden Hinweise über Runde 2 und 3 (höchstens zwei pro Runde, die allein auf den Täter zeigen), und kein Fundort eines Beweisstücks darf dem Täter wie absichtlich zugeordnet wirken. Die Lüge des Täters darf nicht schon in ihrer eigenen Aussage unmöglich sein oder durch öffentlich sichtbare Fakten (wie alle im Saal sehen) widerlegt werden; sie wird erst durch einen gezielten Hinweis aufgedeckt, der sonst nicht überflüssig ist.
+10. Entlastungen stützen sich auf neutrale Zeugen oder Belege, nie auf Komplizen oder Mitwisser der entlasteten Figur. Verteile sie über die Runden, statt alle in einem einzigen Hinweis zu bündeln.
+11. Alles, was man zur Lösung wissen muss (Beträge, Uhrzeiten, Wege, Zusammenhänge), steht im TEXT eines Hinweises. Die Spieler sehen weder "bedeutung" noch fremde Rollenhefte.
+12. Nach Runde 2 sind noch mindestens zwei Figuren ernsthaft verdächtig. Die letzte entscheidende Entlastung und der stärkste Beweis gegen den Täter kommen erst in Runde 3.
+13. Hinweise nennen nur Orte aus dem Lageplan und passen zu dessen Wegen und Türen.
+9. Prüfe vor der Ausgabe jede Regel einzeln und korrigiere Verstöße.
+
+SCHRITT 1:
+${JSON.stringify(k)}`;
+}
+function publicView(g,maxRound){
+ return JSON.stringify({setting:g.setting,opfer:g.opfer,figuren:g.figuren.map(f=>({id:f.id,name:f.name,rolle:f.rolle,beziehung_zum_opfer:f.beziehung_zum_opfer,oeffentlich:f.oeffentlich,alibi_behauptet:f.alibi_behauptet})),hinweise:g.hinweise.filter(h=>h.runde<=maxRound).map(h=>({id:h.id,runde:h.runde,titel:h.titel,text:h.text,art:h.art}))});
+}
+const solvePrompt=(g,r)=>`Du bist eine hervorragende Detektivin bei einem Krimidinner. Unten steht alles, was die Spieler ${r<3?'nach Runde '+r:'am Ende des Abends'} wissen. Ermittle den Täter allein aus diesen Informationen. Rate nicht ins Blaue: wenn die Hinweise es nicht hergeben, gib eine niedrige Sicherheit an.
+Antworte nur mit JSON: {"taeter":"Figuren-ID","sicherheit":0-100,"begruendung":"3-6 Sätze","verwendete_hinweise":["h?"],"zweitverdacht":"Figuren-ID"}
+
+${publicView(g,r)}`;
+const checkPrompt=g=>`Du bist ein erfahrener Lektor für Krimidinner-Spiele – kein Strafverteidiger. Ein Krimidinner ist ein Partyspiel: Die Gäste akzeptieren normale Annahmen. Prüfe den folgenden Fall gründlich auf:
+- Widersprüche zwischen Hinweisen, Alibis, Zeitstrahl und Wahrheit
+- Hinweise, die den Täter zu direkt verraten, oder Hinweise, die ins Leere laufen
+- falsche Fährten, die nie aufgelöst werden; Unschuldige, die nicht entlastet werden
+- ob der Lösungsweg wirklich zwingend ist oder auch ein anderer Täter passen würde
+- Figuren ohne eigenen Hinweis oder ohne spannendes Geheimnis
+- Motive, die sich gegenseitig widersprechen (keine gemeinsame Ausgangslage)
+- unplausible Handlungen im Tathergang oder ungeklärter Verbleib von Gegenständen
+- Hinweise, die per Ausschlussverfahren sofort auf eine Person zeigen
+- Entlastungen, die auf Komplizen beruhen oder Lücken im Tatfenster lassen
+- Orte und Wege, die dem Lageplan ("orte") widersprechen
+- Fakten, die zur Lösung nötig sind, aber in keinem Hinweistext stehen
+EINSTUFUNG – halte dich streng daran:
+- "kritisch": Der Fall ist nicht lösbar, hat zwei mögliche Täter oder einen harten Widerspruch in den Fakten.
+- "mittel": NUR ein Fehler, den eine aufmerksame Spielrunde am Tisch tatsächlich bemerken würde oder der die Lösung spürbar schwächt.
+- "klein": alles andere, insbesondere theoretische Ausflüchte (anderer Messenger, Zeitschaltuhr, Fälschung ohne Anlass), Fragen des Geschmacks und Dinge, die der Spielleiter beim Vorlesen glätten kann.
+Nenne höchstens die 5 wichtigsten Probleme. Ein guter, spielbarer Fall bekommt 8 bis 9, auch wenn kleine Punkte bleiben.
+Antworte nur mit JSON: {"bewertung":1-10,"probleme":[{"schwere":"kritisch|mittel|klein","beschreibung":"","vorschlag":""}]}
+"kritisch" heißt: der Fall ist so nicht fair lösbar oder widersprüchlich.
+
+FALL:
+${JSON.stringify(g)}`;
+const repairPrompt=(g,probs,c)=>`Du bist ein preisgekrönter Krimidinner-Autor. Überarbeite den folgenden Fall so, dass ALLE aufgeführten Probleme behoben sind. Behalte Setting, Figurennamen, die Zuordnung der IDs und möglichst auch den Täter bei. Gehe GEZIELT vor: Ändere nur, was für die genannten Probleme nötig ist, alles andere bleibt wörtlich gleich. So entstehen keine neuen Fehler. Prüfe nach jeder Änderung, ob sie zum Lageplan ("orte"), zum Zeitstrahl, zu den Alibis und zu allen übrigen Hinweisen passt; passe abhängige Stellen mit an. Halte alle ursprünglichen Regeln ein (${nClues(c)} Hinweise, Lösungsweg mit mindestens ${kSteps(c)} Hinweisen inkl. Runde 3, jede Figur bringt mindestens einen Hinweis ein, Runde 1 allein reicht nicht zur Lösung).
+Gib NUR die Teile zurück, die du änderst, und zwar jeden geänderten Teil vollständig: {"ersetze":{"hinweise":[…alle Hinweise…],"loesungsweg":[…]}}. Erlaubte Schlüssel: ${CORE_KEYS.join(', ')}. ${KURZ} Antworte ausschließlich mit JSON.
+
+PROBLEME:
+${probs.map((p,i)=>`${i+1}. [${p.schwere}] ${p.beschreibung}${p.vorschlag?' – Vorschlag: '+p.vorschlag:''}`).join('\n')}
+
+FALL:
+${JSON.stringify(g)}`;
+function applyRepair(g,r){const out=JSON.parse(JSON.stringify(g));const e=(r&&r.ersetze)||r||{};for(const k of CORE_KEYS)if(e[k]!==undefined)out[k]=e[k];return out}
+function bookletPrompt(g,f,c,fix){
+ const own=g.hinweise.filter(h=>h.bringt_ein===f.id).map(h=>`${h.id} (Runde ${h.runde}): ${h.titel} – ${h.text}`).join('\n')||'keine';
+ const culprit=f.id===g.taeter;
+ return `Du schreibst das persönliche Rollenheft für eine Figur eines Krimidinners. Schreibe auf Deutsch, in der Du-Form, lebendig und spielbar, passend zum Setting. Halte jedes Feld knapp (höchstens drei Sätze), damit das Heft vollständig bleibt. Antworte nur mit JSON:
+{"einleitung":"4-6 Sätze: wer du bist","persoenlichkeit":"2-3 Sätze, wie du sprichst und dich verhältst","kostuem":"1-2 Sätze","beziehungen":[{"zu":"Name einer anderen Figur","text":"1-2 Sätze"}],"was_du_weisst":["konkrete eigene Beobachtungen mit Uhrzeiten"],"geheimnis":"was du verbergen willst und warum","taeter_info":"${culprit?(c.knows?'wie du die Tat begangen hast und wie du lügst':'nur verdächtige Erinnerungslücken, nicht die Tat selbst'):''}","runden":[{"runde":1,"ziel":"was du in dieser Runde erreichen willst","erzaehle":"was du jetzt preisgeben darfst","verschweige":"was du noch zurückhältst","fragen":["2-3 Fragen an bestimmte andere Figuren"]}],"saetze":["3 typische Sätze deiner Figur"]}
+
+REGELN
+- Das Heft gehört zu ${f.name} (${f.id}), gespielt von ${(c.players[+f.id.slice(1)-1]||{}).name||'einem Gast'}.
+- ${culprit?(c.knows?'Diese Figur IST der Täter. Erkläre ihr die Tat genau und gib ihr eine glaubwürdige Lügengeschichte, die zum behaupteten Alibi passt.':'Diese Figur ist der Täter, WEISS ES ABER NICHT. Verrate die Tat nicht. Gib ihr nur Erinnerungslücken und Merkwürdigkeiten, die zur Wahrheit passen.'):'Diese Figur ist UNSCHULDIG. Verrate niemals, wer der Täter ist, und deute es auch nicht an.'}
+- Was die Figur weiß, muss exakt zum Zeitstrahl und zur Wahrheit passen. Erfinde keine neuen Fakten, die dem Fall widersprechen.
+- Verrate keine Geheimnisse anderer Figuren, die diese Figur nicht kennen kann.
+- Genau 3 Einträge in "runden" (Runde 1, 2, 3). Das eigene Geheimnis wird spätestens in Runde 3 preisgegeben${culprit&&c.knows?' (außer der Tat selbst)':''}.
+- Diese Hinweise bringt die Figur selbst ins Spiel, beziehe dich in der passenden Runde darauf:
+${own}
+${fix?'- WICHTIG, eine frühere Fassung dieses Hefts hatte Fehler, vermeide sie unbedingt: '+fix:''}
+
+FALL (Spielleiter-Wissen):
+${JSON.stringify(g)}`;
+}
+const hostPrompt=(g,c)=>`Du schreibst das Spielleiter-Heft für ein Krimidinner. Deutsch, stimmungsvoll, gut vorlesbar. Spieldauer ca. ${c.dur} Stunden, Zielgruppe: ${AUDS[c.aud]}. Antworte nur mit JSON:
+{"vorbereitung":["konkrete Schritte für den Gastgeber"],"begruessung":"Vorlesetext zum Start, 120-200 Wörter, stellt Setting und Opfer vor","runden":[{"runde":1,"vorlesen":"60-120 Wörter","anleitung":"was der Spielleiter in dieser Runde tut","dauer_min":30}],"abstimmung":"wie abgestimmt wird","aufloesung":"dramatischer Vorlesetext, 150-250 Wörter: Tathergang und wie die Hinweise zusammenpassen, Auflösung der falschen Fährten","einladung":"kurzer Einladungstext zum Verschicken mit Kostümhinweis","menue":[{"gang":"","gericht":""}],"deko":["3-5 Ideen"],"musik":"1-2 Sätze"}
+Genau 3 Einträge in "runden". Die Vorlesetexte der Runden verraten den Täter nicht. Das Menü hat 3 Gänge passend zum Setting.
+
+FALL:
+${JSON.stringify(g)}`;
+
+const CORE_KEYS=['titel','untertitel','setting','ausgangslage','orte','opfer','beweiskette','figuren','taeter','wahrheit','zeitstrahl','hinweise','loesungsweg','entlastung'];
+const heftCheckPrompt=g=>{const core={};for(const k of CORE_KEYS)core[k]=g[k];return `Du bist Lektor eines Krimidinners. Lies jedes Rollenheft gegen die Wahrheit des Falls und finde ernste Fehler:
+- ein Heft einer UNSCHULDIGEN Figur verrät oder deutet an, wer der Täter ist
+- Fakten im Heft widersprechen Zeitstrahl, Alibis oder Hinweisen
+- eine Figur weiß Dinge, die sie nicht wissen kann (z. B. Geheimnisse anderer)
+- das Täterheft passt nicht zur Wahrheit oder die Lüge passt nicht zum behaupteten Alibi
+Ignoriere Stilfragen. Antworte nur mit JSON: {"probleme":[{"figur":"Figuren-ID","beschreibung":"konkret, was falsch ist und wie es richtig wäre"}]} – leere Liste, wenn alles stimmt.
+
+FALL:
+${JSON.stringify(core)}
+
+ROLLENHEFTE:
+${JSON.stringify(g.hefte)}`};
+function validate(g,c){
+ const P=[],k=(s,d)=>P.push({schwere:s,beschreibung:d});
+ if(!g||!Array.isArray(g.figuren)||!Array.isArray(g.hinweise)){k('kritisch','Grundstruktur fehlt (figuren/hinweise).');return P}
+ const ids=new Set(g.figuren.map(f=>f.id));
+ if(g.figuren.length!==c.count)k('kritisch',`Es gibt ${g.figuren.length} Figuren, aber ${c.count} Spieler.`);
+ for(let i=1;i<=c.count;i++)if(!ids.has('c'+i))k('kritisch',`Figur c${i} fehlt.`);
+ const t=g.figuren.filter(f=>f.ist_taeter===true);
+ if(t.length!==1)k('kritisch',`Es sind ${t.length} Figuren als Täter markiert, es muss genau eine sein.`);
+ else if(t[0].id!==g.taeter)k('kritisch','"taeter" stimmt nicht mit der markierten Figur überein.');
+ const hid=new Set();for(const h of g.hinweise){if(hid.has(h.id))k('kritisch',`Hinweis-ID ${h.id} doppelt.`);hid.add(h.id);
+  if(![1,2,3].includes(+h.runde))k('mittel',`Hinweis ${h.id} hat keine gültige Runde.`);
+  if(h.bringt_ein!=='host'&&!ids.has(h.bringt_ein))k('mittel',`Hinweis ${h.id} wird von unbekannter Figur "${h.bringt_ein}" eingebracht.`)}
+ for(const r of[1,2,3]){const n=g.hinweise.filter(h=>+h.runde===r).length;if(n<2)k('mittel',`Runde ${r} hat nur ${n} Hinweis(e).`)}
+ if(g.hinweise.length<nClues(c)-2)k('mittel',`Nur ${g.hinweise.length} Hinweise, geplant waren ${nClues(c)}.`);
+ for(const f of g.figuren)if(!g.hinweise.some(h=>h.bringt_ein===f.id))k('mittel',`${f.name} (${f.id}) bringt keinen eigenen Hinweis ein.`);
+ const used=new Set();for(const s of g.loesungsweg||[])for(const h of s.hinweise||[]){if(!hid.has(h))k('kritisch',`Lösungsweg verweist auf fehlenden Hinweis ${h}.`);used.add(h)}
+ if(used.size<kSteps(c))k('kritisch',`Der Lösungsweg nutzt nur ${used.size} Hinweise, nötig sind mindestens ${kSteps(c)}.`);
+ if(![...used].some(id=>+(g.hinweise.find(h=>h.id===id)||{}).runde===3))k('mittel','Der Lösungsweg nutzt keinen Hinweis aus Runde 3.');
+ const direct=[...used].filter(id=>((g.hinweise.find(h=>h.id===id)||{}).belastet||[]).includes(g.taeter)).length;
+ if(direct<2)k('mittel',`Der Lösungsweg stützt sich nur auf ${direct} Hinweis(e), die den Täter direkt belasten; er wird zu sehr durch Ausschluss überführt.`);
+ const cleared=new Set((g.entlastung||[]).map(e=>e.figur));
+ for(const f of g.figuren)if(f.id!==g.taeter&&!cleared.has(f.id))k('mittel',`${f.name} (${f.id}) wird nirgends entlastet.`);
+ return P;
+}
+
+async function generate(base,wish){
+ if(!sample){aiNote();return}
+ const c=base?JSON.parse(JSON.stringify(base.cfgFull)):(syncPlayers(),JSON.parse(JSON.stringify(S.cfg)));
+ if(!base&&c.theme==='eigen'&&!c.custom.trim()){$('#customTheme').focus();return}
+ ctrl=new AbortController();show('gen');let wake=null;try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{wake=w;ctrl.signal.addEventListener('abort',()=>w.release().catch(()=>{}))}).catch(()=>{})}catch(x){}$('#live').textContent='';$('#btnAbort').textContent='Abbrechen';$('#btnAbort').onclick=abort;
+ $('#steps').innerHTML=STEP_DEFS.map(([id,t,s])=>`<li data-s="${id}"><div><b>${id==='kern'&&base?'Änderungswunsch umsetzen':t}</b><small>${id==='kern'&&base?'auf Basis des bisherigen Falls':s}</small></div></li>`).join('');
+ try{
+  setStep('kern','run');
+  const soft=(p,fb)=>p.catch(e=>{if(ctrl.signal.aborted||/nicht erlaubt/.test(e.message))throw e;return fb});
+  const nos={taeter:null,sicherheit:0,begruendung:'Test konnte nicht durchgeführt werden.'};
+  const evaluate=async(g,tag)=>{
+   const struct=validate(g,c);
+   const sp=!!c.spar;
+   const [chk,s1,s2,s0,sr2]=await Promise.all([soft(ask(checkPrompt(g),'complex','Lektorat'+tag),{bewertung:null,probleme:[]}),soft(ask(solvePrompt(g,3),'default','Testdetektivin A'+tag),nos),sp?Promise.resolve(null):soft(ask(solvePrompt(g,3),'quick','Testdetektiv B'+tag),nos),soft(ask(solvePrompt(g,1),'quick','Frühlöser-Test'+tag),nos),sp?Promise.resolve(null):soft(ask(solvePrompt(g,2),'quick','Runde-2-Test'+tag),nos)]);
+   const probs=[...struct,...(chk.probleme||[]).filter(p=>p.schwere!=='klein')];
+   const ok1=s1.taeter===g.taeter,ok2=sp?ok1:s2.taeter===g.taeter;
+   if(sp){if(!ok1)probs.push({schwere:'kritisch',beschreibung:`Der Testdetektiv kam nicht auf den Täter. Er tippte auf ${s1.taeter}: ${s1.begruendung}`,vorschlag:'Belastende Hinweise gegen den Täter verstärken oder Alternativ-Erklärungen klar ausräumen.'})}
+   else if(!ok1&&!ok2)probs.push({schwere:'kritisch',beschreibung:`Zwei unabhängige Testdetektive kamen nicht auf den Täter. A tippte auf ${s1.taeter}: ${s1.begruendung} B tippte auf ${s2.taeter}: ${s2.begruendung}`,vorschlag:'Belastende Hinweise gegen den Täter verstärken oder Alternativ-Erklärungen klar ausräumen.'});
+   else if(!sp&&(!ok1||!ok2))probs.push({schwere:'mittel',beschreibung:`Nur einer von zwei Testdetektiven fand den Täter. Der andere tippte auf ${(ok1?s2:s1).taeter}: ${(ok1?s2:s1).begruendung}`,vorschlag:'Diese Fehldeutung durch einen entlastenden Hinweis ausschließen.'});
+   const early=s0.taeter===g.taeter&&(+s0.sicherheit||0)>=60;
+   if(early)probs.push({schwere:'mittel',beschreibung:`Der Fall ist schon nach Runde 1 lösbar (Sicherheit ${s0.sicherheit} %): ${s0.begruendung}`,vorschlag:'Belastende Hinweise in spätere Runden verschieben oder entschärfen.'});
+   const r2=!sp&&sr2.taeter===g.taeter&&(+sr2.sicherheit||0)>=70;
+   if(r2)probs.push({schwere:'mittel',beschreibung:`Nach Runde 2 ist der Täter schon sicher bestimmbar (Sicherheit ${sr2.sicherheit} %), Runde 3 bringt keine Spannung mehr: ${sr2.begruendung}`,vorschlag:'Eine Entlastung oder einen starken Beweis in Runde 3 verschieben.'});
+   const crit=probs.filter(p=>p.schwere==='kritisch').length,mid=probs.filter(p=>p.schwere==='mittel').length;
+   return {bewertung:chk.bewertung,probleme:probs,tests:sp?[s1]:[s1,s2],spar:sp,frueh:s0,runde2:sr2,r2,ok1,ok2,early,crit,mid,score:crit*10+mid-(+chk.bewertung||0)/20,fall:g};
+  };
+  const draft=async n=>{const k=await ask(kernPrompt(c),'complex',`Entwurf ${n}: Tatlogik`);
+   const h=await ask(hinwPrompt(c,k),'complex',`Entwurf ${n}: Hinweise`);return Object.assign({},k,{hinweise:h.hinweise,loesungsweg:h.loesungsweg,entlastung:h.entlastung})};
+  let best;
+  if(base){const core={};for(const k of CORE_KEYS)core[k]=base[k];
+   const g=applyRepair(core,await ask(repairPrompt(core,[{schwere:'kritisch',beschreibung:'Wunsch der Spielleitung: '+wish}],c),'complex','Überarbeitung'));
+   setStep('kern','done',`„${g.titel||'Ohne Titel'}“ überarbeitet`);setStep('pruef','run','Durchgang 1: Lektorat und Testdetektive ermitteln …');
+   best=await evaluate(g,'');}
+  else{
+   setStep('kern','run',c.spar?'Ein Entwurf entsteht (Sparmodus) …':'Zwei unabhängige Entwürfe entstehen …');
+   const ds=(await Promise.all((c.spar?[1]:[1,2]).map(n=>draft(n).catch(e=>{if(ctrl.signal.aborted||/nicht erlaubt/.test(e.message))throw e;return null})))).filter(Boolean);
+   if(!ds.length)throw new Error('Kein Entwurf ist gelungen');
+   setStep('kern','done',`${ds.length} Entwürfe fertig`);setStep('pruef','run','Durchgang 1: beide Entwürfe werden geprüft …');
+   const ev=await Promise.all(ds.map((g,i)=>evaluate(g,` (Entwurf ${i+1})`)));
+   best=ev.sort((x,y)=>x.score-y.score)[0];
+   setStep('kern','done',`„${best.fall.titel||'Ohne Titel'}“ gewählt (bester von ${ds.length} Entwürfen)`);
+  }
+  best.durchgaenge=1;
+  for(let it=2;it<=(c.spar?2:3)&&!(best.crit===0&&best.mid<=1);it++){
+   setStep('pruef','run',`Durchgang ${it}: ${best.crit} kritische und ${best.mid} mittlere Probleme werden behoben …`);
+   const g=applyRepair(best.fall,await ask(repairPrompt(best.fall,best.probleme,c),'complex','Überarbeitung'));
+   const n=await evaluate(g,'');n.durchgaenge=it;
+   if(n.score<best.score)best=n;else best.durchgaenge=it;
+  }
+  const Q={best};
+  if(!Q.best)throw new Error('Der Fall ließ sich nicht prüfen');
+  let g=Q.best.fall;const F=Q.best;delete F.fall;delete F.score;delete F.crit;delete F.mid;
+  setStep('pruef',(F.ok1&&F.ok2&&!F.early)?'done':'warn',`${F.durchgaenge} Durchgang/Durchgänge · Testdetektive: ${(F.ok1?1:0)+(F.spar?0:(F.ok2?1:0))} von ${F.spar?1:2} gelöst · Lektorat ${F.bewertung||'?'}/10`);
+  setStep('heft','run');g.hefte={};
+  const writeBooklets=async(list,fixes)=>{let done=0;const figs=[...list];
+   while(figs.length){const batch=figs.splice(0,3);
+    const res=await Promise.all(batch.map(f=>ask(bookletPrompt(g,f,c,fixes&&fixes[f.id]),'default','Rollenheft '+f.name)));
+    batch.forEach((f,i)=>g.hefte[f.id]=res[i]);done+=batch.length;setStep('heft','run',`${done} von ${list.length} Heften ${fixes?'korrigiert':'fertig'}`)}};
+  await writeBooklets(g.figuren);
+  setStep('heft','run','Hefte werden gegengelesen …');
+  let hc={probleme:[]};try{hc=await ask(heftCheckPrompt(g),'complex','Gegenlesen')}catch(e){if(ctrl.signal.aborted)throw e}
+  const fixes={};for(const p of hc.probleme||[])if(g.hefte[p.figur])fixes[p.figur]=(fixes[p.figur]?fixes[p.figur]+' ':'')+p.beschreibung;
+  const bad=g.figuren.filter(f=>fixes[f.id]);
+  if(bad.length)await writeBooklets(bad,fixes);
+  F.heftkorrekturen=bad.map(f=>({figur:f.id,grund:fixes[f.id]}));
+  setStep('heft','done',`${g.figuren.length} Hefte${bad.length?`, ${bad.length} nach dem Gegenlesen korrigiert`:', Gegenlesen ohne Befund'}`);
+  setStep('leiter','run');g.leitung=await ask(hostPrompt(g,c),'default','Spielleitung');setStep('leiter','done');
+  if(c.spar){g.paket=null;setStep('paket','done','Übersprungen (Sparmodus). Im Reiter Material auf Knopfdruck erzeugen.')}
+  else{setStep('paket','run','Menükarten, Requisiten und Rätsel entstehen …');
+  try{const [pa,pb]=await Promise.all([ask(paketAPrompt(g,c),'default','Material A'),ask(paketBPrompt(g,c),'default','Material B')]);
+   g.paket=buildPaket(g,pa,pb);setStep('paket','done',`${g.paket.requisiten.length} Requisiten, ${g.paket.raetsel.length} Rätsel, Menükarte, Einladung`)}
+  catch(e){if(ctrl.signal.aborted||/nicht erlaubt/.test(e.message))throw e;g.paket=null;setStep('paket','warn','Konnte nicht erstellt werden. Du kannst es später im Reiter Material nachholen.')}}
+  g.spieler=c.players.map((p,i)=>p.name.trim()||'Gast '+(i+1));
+  g.qualitaet=F;g.cfgFull=c;g.cfg={theme:themeText(c),diff:c.diff,aud:c.aud,dur:c.dur,knows:c.knows};g.erstellt=new Date().toLocaleDateString('de-DE');
+  S.game=g;S.phase=0;S.votes={};S.revealed=false;S.tab='qualitaet';save();if(wake)wake.release().catch(()=>{});show('game');
+ }catch(e){
+  if(ctrl&&!ctrl.signal.aborted)ctrl.abort();
+  const li=document.querySelector('#steps li.run');if(li)li.className='fail';
+  let m=String(e&&e.message||'unbekannter Fehler');if(e instanceof TypeError||/undefined|null/.test(m))m='Eine Antwort der KI war unvollständig';
+  $('#live').textContent=m==='abgebrochen'?'Abgebrochen.':'Das hat nicht geklappt: '+m.replace(/\.$/,'')+'. Probier es gleich noch einmal.';
+  $('#btnAbort').textContent='Zurück';$('#btnAbort').onclick=()=>{$('#btnAbort').textContent='Abbrechen';$('#btnAbort').onclick=abort;show('setup')};
+ }
+}
+function abort(){if(ctrl)ctrl.abort();show('setup')}
+$('#btnAbort').onclick=abort;
+$('#form').addEventListener('submit',e=>{e.preventDefault();generate()});
+
+
+/* ---------- Material-Paket: Menükarten, Requisiten, Rätsel, Einladung, Tischkarten ---------- */
+const STILE={
+ viktorianisch:{n:'Viktorianisch',bg:'#f6efe2',ink:'#2b1d14',akz:'#7a1f2b',font:'"Playfair Display","DM Serif Display",Georgia,serif'},
+ zwanziger:{n:'Goldene Zwanziger',bg:'#14131c',ink:'#f1e3b8',akz:'#c9a227',font:'"Poiret One","Playfair Display",Georgia,serif'},
+ landhaus:{n:'Landhaus',bg:'#f3eee3',ink:'#33401f',akz:'#6b7f3a',font:'"Lora",Georgia,serif'},
+ noir:{n:'Film Noir',bg:'#1a1a1d',ink:'#e8e6e1',akz:'#b3202a',font:'"Special Elite","Courier New",monospace'},
+ mediterran:{n:'Mediterran',bg:'#fbf4e6',ink:'#1f3a4d',akz:'#c4622d',font:'"Playfair Display",Georgia,serif'},
+ modern:{n:'Modern',bg:'#f4f4f2',ink:'#17171a',akz:'#1f5fbf',font:'"Source Sans 3",system-ui,sans-serif'}};
+const REQ_TYPEN={brief:'Brief',zettel:'Zettel',notiz:'Notiz',quittung:'Quittung',telegramm:'Telegramm',zeitung:'Zeitungsausschnitt',visitenkarte:'Visitenkarte',kontoauszug:'Kontoauszug',foto:'Foto',etikett:'Etikett',karte:'Lageplan'};
+const RAETSEL_TYPEN={caesar:'Geheimschrift',rueckwaerts:'Rückwärtsschrift',spiegel:'Spiegelschrift',a1z26:'Zahlenschrift',morse:'Morsecode',symbole:'Symbolschrift',anagramm:'Buchstabensalat',akrostichon:'Versrätsel',zahlenschloss:'Zahlencode',wortraetsel:'Rätsel'};
+const KLAR_TYPEN=['caesar','rueckwaerts','spiegel','a1z26','morse','symbole','anagramm'];
+const rnd=n=>Math.floor(Math.random()*n);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.'};
+const SYMS=['☀','☂','☃','★','☆','♠','♣','♥','♦','♪','♫','⚓','⚔','⚖','⚘','⚜','☘','✠','✿','❀','✦','❖','☽','♁','♃','♄'];
+const a1z26Enc=t=>normTxt(t).split(' ').map(w=>[...w].map(c=>/[A-Z]/.test(c)?c.charCodeAt(0)-64:c).join('-')).join('  /  ');
+const morseEnc=t=>normTxt(t).split(' ').map(w=>[...w].map(c=>MORSE[c]||'').join(' ')).join('   /   ');
+const symEnc=(t,key)=>normTxt(t).split(' ').map(w=>[...w].map(c=>/[A-Z]/.test(c)?key[c.charCodeAt(0)-65]:c).join(' ')).join('    ');
+const scrambleWord=w=>{if(w.length<4||new Set(w).size<3)return w;let x=w;for(let i=0;i<30&&x===w;i++)x=shuf([...w]).join('');return x};
+const anaEnc=t=>normTxt(t).split(' ').map(scrambleWord).join('  ');
+const fotoMotiv=m=>[...new Set((Array.isArray(m)?m:String(m||'').match(/\p{Extended_Pictographic}\uFE0F?/gu)||[]).map(x=>String(x).trim()).filter(x=>x&&x.length<=8&&/\p{Extended_Pictographic}/u.test(x)))].slice(0,5);
+const kartenDaten=r=>{const raeume=(Array.isArray(r.raeume)?r.raeume:[]).slice(0,9).map(x=>({name:sx(x&&x.name,26),x:Math.round(+x.x),y:Math.round(+x.y),w:Math.round(+x.w),h:Math.round(+x.h)})).filter(x=>x.name&&[x.x,x.y,x.w,x.h].every(Number.isFinite)&&x.x>=0&&x.y>=0&&x.w>=1&&x.h>=1&&x.x+x.w<=12&&x.y+x.h<=8);
+ const marken=(Array.isArray(r.marken)?r.marken:[]).slice(0,5).map(m=>({raum:sx(m&&m.raum,26),text:sx(m&&m.text,60)})).filter(m=>m.text&&raeume.some(x=>x.name===m.raum));
+ return raeume.length>=2?{raeume,marken}:{raeume:[],marken:[]}};
+const pickRaetselTypen=()=>shuf(['caesar','rueckwaerts','spiegel','a1z26','morse','symbole','anagramm','akrostichon','zahlenschloss','wortraetsel']).slice(0,3);
+const sx=(v,n=500)=>String(v??'').replace(/\s+/g,' ').trim().slice(0,n);
+const normTxt=t=>String(t||'').toUpperCase().replace(/Ä/g,'AE').replace(/Ö/g,'OE').replace(/Ü/g,'UE').replace(/ß/g,'SS').replace(/[^A-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+const caesarEnc=(t,n)=>normTxt(t).replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+n)%26+65));
+const rueckEnc=t=>normTxt(t).split(' ').map(w=>[...w].reverse().join('')).join(' ');
+const zahlen=t=>(String(t).match(/\d[\d.:,]*\d|\d/g)||[]).map(x=>x.replace(/[.,:]+$/,''));
+const paketKontext=(g,c)=>JSON.stringify({titel:g.titel,setting:g.setting,orte:g.orte,opfer:g.opfer,figuren:g.figuren.map(f=>({id:f.id,name:f.name,rolle:f.rolle})),hinweise:g.hinweise.map(h=>({id:h.id,runde:h.runde,titel:h.titel,text:h.text,art:h.art,bringt_ein:h.bringt_ein}))});
+const paketARegeln=`Allgemeine Regeln: Alles passt zum Thema und Setting des Falls und klingt nach dieser Welt. Nichts darf den Täter oder ein Motiv verraten. Keine Markennamen. Gerichte sind real kochbar. Kein Gericht und keine Karte behauptet, frei von Allergenen zu sein.`;
+const paketAPrompt=(g,c)=>`Du gestaltest das Material-Paket (Teil A) für ein Krimidinner: Einladung, Menükarte, Tischkarten und kleine Aufgaben. Deutsch. Thema: ${themeText(c)}. Zielgruppe: ${AUDS[c.aud]}. Spieldauer ca. ${c.dur} Stunden, ${g.figuren.length} Personen. Der Fall (ohne Lösung):
+${JSON.stringify({titel:g.titel,untertitel:g.untertitel,setting:g.setting,opfer:g.opfer,figuren:g.figuren.map(f=>({id:f.id,name:f.name,rolle:f.rolle})),hinweise:g.hinweise.map(h=>({id:h.id,runde:h.runde,titel:h.titel}))})}
+${paketARegeln}
+Wähle EINEN Stil aus: ${Object.keys(STILE).join(', ')}. Er bestimmt Farben und Schrift aller Karten. Antworte nur mit JSON:
+{"stil":"einer der Stile","akzent":"#rrggbb passend zum Stil","motto":"kurzer Slogan des Abends","einladung":{"ueberschrift":"","text":"60-120 Wörter im Ton des Settings, neugierig machend, ohne Lösung","wann_wo":"Zeile mit Platzhaltern [Datum] [Uhrzeit] [Ort]","kostuem":"1-2 Sätze Kostümhinweis"},"menue":{"titel":"Titel der Menükarte","gaenge":[{"gang":"z. B. Vorspeise","name":"thematischer Name des Gerichts","beschreibung":"ein appetitlicher Satz","umsetzung":"das echte, einfache Gericht dahinter in einem Satz (nur für den Gastgeber)"}],"getraenke":[{"name":"","beschreibung":""}]},"tischkarten":[{"figur":"c1","titel":"kurzer Titel der Figur im Stil des Settings, verrät nichts"}],"aufgaben":[{"runde":1,"titel":"","anleitung":"kleine Mitmach-Aufgabe für alle bei Tisch zwischen den Gängen, 2-4 Sätze","dauer_min":5}],"einkauf":["6-10 Dinge, die der Gastgeber für Deko und Requisiten besorgen oder basteln sollte"],"geheimauftraege":[{"figur":"c1","bei_hinweis":"h3","auftrag":"ein kleiner, am Tisch machbarer Auftrag, 1-2 Sätze","ausrede":"glaubwürdige Ausrede, 1-2 Sätze"}]}
+Das Menü hat ${c.dur==='2'?3:4} Gänge und 2-3 Getränke (mindestens ein alkoholfreies). Es gibt genau eine Tischkarte pro Figur. Genau eine Aufgabe pro Runde 1 bis 3, sie ändert keine Fakten des Falls.
+GEHEIMAUFTRÄGE: JEDE Figur bekommt genau einen kleinen geheimen Auftrag, den sie unauffällig ausführen soll, sobald ein bestimmter Hinweis ("bei_hinweis": ID aus der Liste) vorgelesen wird. Er soll verdächtig wirken, ist aber harmlos und hat nichts mit der Lösung zu tun. Beispiele: bei dem Hinweis nervös auf die Uhr schauen, heimlich ein Glas verschieben, einer Person unauffällig einen Zettel zuschieben, ein bestimmtes Wort beiläufig fallen lassen, kurz den Raum verlassen und mit einer Kleinigkeit zurückkommen. Er muss am Tisch machbar sein, nichts beschädigen, keine fremden Sachen anfassen und nichts Peinliches verlangen. Er verrät nie den Täter und ändert keine Fakten. Verteile die Aufträge auf verschiedene Hinweise und alle drei Runden. In "ausrede" steht eine glaubwürdige Ausrede, mit der sich die Figur herausredet, wenn ein Mitspieler sie erwischt; sie passt zur Figur und verrät ihr echtes Geheimnis nicht.`;
+const paketBPrompt=(g,c)=>`Du gestaltest das Material-Paket (Teil B) für ein Krimidinner: Requisiten und Rätsel. Deutsch. Thema: ${themeText(c)}. Zielgruppe: ${AUDS[c.aud]}. Der Fall (ohne Lösung):
+${paketKontext(g,c)}
+${paketARegeln}
+REQUISITEN: Mache aus den Hinweisen anfassbare Schriftstücke, die man ausdrucken und den Spielern in die Hand geben kann. Erstelle für mindestens 60 Prozent der Hinweise ein Requisit (höchstens 12), bevorzugt für Hinweise, die nach einem Gegenstand klingen. Der Text des Requisits enthält ALLE Fakten des Hinweises unverändert (jede Zahl, Uhrzeit, jeden Namen) und deutet nichts zusätzlich. Er ist 20-90 Wörter lang und klingt wie das echte Schriftstück. Typ: ${Object.keys(REQ_TYPEN).join(', ')}. Bilder und Karten: Mindestens ein Requisit ist vom Typ "karte" (Lageplan oder Grundriss des Tatorts mit den wichtigen Räumen, passend zum Setting) und mindestens eines vom Typ "foto" (Beweisfoto), wenn es zu einem Hinweis passt. Bei "karte" gibst du "raeume" (4-8 Rechtecke auf einem Raster aus 12 Spalten und 8 Zeilen, je name, x, y, w, h, ganze Zahlen, x+w höchstens 12, y+h höchstens 8, nicht überlappend) und "marken" (1-4 Markierungen mit "raum" (exakter Raumname) und kurzem "text"); der "text" enthält die Fakten des Hinweises. Bei "foto" gibst du "motiv" (2-5 passende Emojis, die das Bild zeigen), der "text" ist die Bildunterschrift mit den Fakten des Hinweises.
+RÄTSEL: Erstelle 2-3 Rätsel für die Gäste, höchstens eines pro Runde, für Laien in etwa 5 Minuten lösbar. Ein Rätsel verrät nie den Täter. Typen: "caesar" (Geheimschrift: du lieferst nur den Klartext, die App verschlüsselt ihn), "rueckwaerts" (jedes Wort rückwärts, ebenso), "spiegel" (Spiegelschrift, ebenso), "a1z26" (Buchstaben als Zahlen, ebenso), "morse" (Morsecode, ebenso), "symbole" (Symbolschrift mit Schlüsseltabelle, ebenso), "anagramm" (Buchstabensalat, du lieferst 1-3 Wörter als Klartext, die App mischt sie), "akrostichon" (Versrätsel: 4-9 kurze Zeilen, deren Anfangsbuchstaben das Lösungswort ergeben, die Zeilen passen zur Geschichte des Falls), "zahlenschloss" (ein 3-4-stelliger Code, den man aus Fakten des Falls oder aus Requisiten ableiten kann, "herleitung" erklärt es), "wortraetsel" (kurzes Denkrätsel mit einem Lösungswort). Ein Rätsel schaltet einen vorhandenen Hinweis frei ("schaltet_frei": Hinweis-ID) oder gibt einen kleinen Bonus ohne Fallbezug (null). Gelöst wird es nie benötigt, um den Täter zu finden: die Spielleitung gibt den Hinweis nach den Tipps sonst trotzdem.
+${(()=>{const t=pickRaetselTypen();return `WICHTIG für Abwechslung: Verwende für die Rätsel dieses Falls genau diese Typen, in dieser Reihenfolge der Runden, jeden höchstens einmal: ${t.join(', ')}. Erfinde die Geschichte und den Klartext frisch passend zum Fall; der Klartext ist ein kurzer Satz oder Hinweis in der Welt des Falls, nie eine Standardphrase.`})()}
+Antworte nur mit JSON:
+{"requisiten":[{"hinweis":"h3","typ":"brief","absender":"","empfaenger":"","datum":"","ueberschrift":"","text":"","raeume":[{"name":"","x":0,"y":0,"w":3,"h":2}],"marken":[{"raum":"","text":""}],"motiv":["🍷"],"zustand":"z. B. zerknittert, Weinfleck","bastel":"wie man es echt aussehen lässt, ein Satz"}],"raetsel":[{"runde":1,"typ":"caesar","titel":"","einleitung":"1-2 Sätze Geschichte","klar":"Klartext, nur Buchstaben, 3-8 Wörter","zeilen":["nur bei akrostichon"],"code":"","herleitung":"","aufgabe":"","loesung":"","schaltet_frei":"h2","tipp1":"","tipp2":""}]}
+Bei "caesar", "rueckwaerts", "spiegel", "a1z26", "morse", "symbole" und "anagramm" füllst du nur "klar" (die Lösung ist der Klartext; bei "anagramm" 1-3 Wörter, bei den anderen 3-8 Wörter). Bei "akrostichon" füllst du "zeilen" und "klar" (das Lösungswort aus den Anfangsbuchstaben). Bei "zahlenschloss" füllst du "code" und "herleitung". Bei "wortraetsel" füllst du "aufgabe" und "loesung".`;
+function buildPaket(g,A,B){
+ A=A||{};B=B||{};
+ const clue=id=>g.hinweise.find(h=>h.id===id);
+ const stil=STILE[A.stil]?A.stil:'viktorianisch';
+ const P={stil,akzent:/^#[0-9a-fA-F]{6}$/.test(A.akzent||'')?A.akzent:STILE[stil].akz,motto:sx(A.motto,120),
+  einladung:{ueberschrift:sx(A.einladung?.ueberschrift,120),text:sx(A.einladung?.text,1200),wann_wo:sx(A.einladung?.wann_wo,200)||'[Datum] · [Uhrzeit] · [Ort]',kostuem:sx(A.einladung?.kostuem,300)},
+  menue:{titel:sx(A.menue?.titel,120)||'Menü',gaenge:(A.menue?.gaenge||[]).slice(0,6).map(x=>({gang:sx(x.gang,40),name:sx(x.name,120),beschreibung:sx(x.beschreibung,240),umsetzung:sx(x.umsetzung,240)})).filter(x=>x.name),getraenke:(A.menue?.getraenke||[]).slice(0,5).map(x=>({name:sx(x.name,100),beschreibung:sx(x.beschreibung,200)})).filter(x=>x.name)},
+  tischkarten:g.figuren.map(f=>({figur:f.id,titel:sx(((A.tischkarten||[]).find(t=>t.figur===f.id)||{}).titel,100)})),
+  aufgaben:(A.aufgaben||[]).slice(0,3).map((x,i)=>({runde:Math.min(3,Math.max(1,+x.runde||i+1)),titel:sx(x.titel,100),anleitung:sx(x.anleitung,600),dauer_min:+x.dauer_min||5})).filter(x=>x.anleitung),
+  einkauf:(A.einkauf||[]).slice(0,12).map(x=>sx(x,160)).filter(Boolean),requisiten:[],raetsel:[]};
+ P.auftraege=[];{const sf=new Set();for(const a of (A.geheimauftraege||[])){const f=g.figuren.find(x=>x.id===(a&&a.figur)),h=clue(a&&a.bei_hinweis),t=sx(a&&a.auftrag,300);if(!f||!h||sf.has(f.id)||!t)continue;sf.add(f.id);P.auftraege.push({figur:f.id,bei_hinweis:h.id,runde:+h.runde,auftrag:t,ausrede:sx(a.ausrede,300)})}}
+ if(g.hefte){for(const k of Object.keys(g.hefte))if(g.hefte[k])delete g.hefte[k].auftrag;for(const a of P.auftraege)if(g.hefte[a.figur])g.hefte[a.figur].auftrag={wann:`Sobald der Hinweis „${clue(a.bei_hinweis).titel}“ vorgelesen wird`,text:a.auftrag,ausrede:a.ausrede}}
+ const seen=new Set();
+ for(const r of (B.requisiten||[]).slice(0,14)){
+  const h=clue(r&&r.hinweis);if(!h||seen.has(h.id))continue;seen.add(h.id);
+  let text=sx(r.text,900);
+  const kw=[...new Set((h.text.match(/[A-Za-zÄÖÜäöüß]{6,}/g)||[]).map(w=>w.toLowerCase().slice(0,6)))],tl=text.toLowerCase();
+  if(!text||!zahlen(h.text).every(n=>text.includes(n))||(kw.length>3&&kw.filter(w=>tl.includes(w)).length<kw.length*0.35))text=h.text;   // Fakten des Hinweises gehen nie verloren
+  P.requisiten.push({hinweis:h.id,typ:REQ_TYPEN[r.typ]?r.typ:'zettel',absender:sx(r.absender,100).replace(/^Spielleitung$/i,''),empfaenger:sx(r.empfaenger,100),datum:sx(r.datum,60),ueberschrift:sx(r.ueberschrift,140)||h.titel,text,zustand:sx(r.zustand,100),bastel:sx(r.bastel,240),...(r.typ==='karte'?kartenDaten(r):{}),...(r.typ==='foto'?{motiv:fotoMotiv(r.motiv)}:{})})}
+ const usedRounds={};
+ for(const r of (B.raetsel||[]).slice(0,3)){
+  const typ=RAETSEL_TYPEN[r.typ]?r.typ:'wortraetsel',runde=Math.min(3,Math.max(1,+r.runde||1));if(usedRounds[runde])continue;
+  const R={id:'r'+(P.raetsel.length+1),runde,typ,titel:sx(r.titel,100)||RAETSEL_TYPEN[typ],einleitung:sx(r.einleitung,400),schaltet_frei:clue(r.schaltet_frei)?r.schaltet_frei:null,tipp1:sx(r.tipp1,300),tipp2:sx(r.tipp2,300),herleitung:sx(r.herleitung,400)};
+  if(KLAR_TYPEN.includes(typ)){const k=normTxt(r.klar);if(k.length<4||k.length>(typ==='caesar'||typ==='rueckwaerts'||typ==='spiegel'||typ==='anagramm'?70:44))continue;
+   R.loesung=k;
+   if(typ==='caesar'){R.shift=[2,3,4,5,6,7,9][rnd(7)];R.verschluesselt=caesarEnc(k,R.shift);R.tipp1=R.tipp1||`Jeder Buchstabe wurde im Alphabet um ${R.shift} Stellen verschoben.`}
+   else if(typ==='rueckwaerts'){R.verschluesselt=rueckEnc(k);R.tipp1=R.tipp1||'Jedes Wort wurde von hinten nach vorne geschrieben.'}
+   else if(typ==='spiegel'){R.verschluesselt=k;R.tipp1=R.tipp1||'Haltet das Blatt vor einen Spiegel oder nutzt die Selfie-Kamera des Handys.'}
+   else if(typ==='a1z26'){R.verschluesselt=a1z26Enc(k);R.tipp1=R.tipp1||'Jede Zahl steht für einen Buchstaben im Alphabet, A ist 1.'}
+   else if(typ==='morse'){R.verschluesselt=morseEnc(k);R.tipp1=R.tipp1||'Punkte und Striche ergeben Buchstaben, ein Schrägstrich trennt die Wörter.'}
+   else if(typ==='symbole'){R.key=shuf(SYMS);R.verschluesselt=symEnc(k,R.key);R.tipp1=R.tipp1||'Jedes Symbol steht für genau einen Buchstaben, die Tabelle hilft.'}
+   else{R.verschluesselt=anaEnc(k);R.tipp1=R.tipp1||'Die Buchstaben jedes Wortes sind durcheinandergewürfelt.'}}
+  else if(typ==='akrostichon'){const z=(Array.isArray(r.zeilen)?r.zeilen:[]).map(x=>sx(x,160)).filter(Boolean).slice(0,10),ini=z.map(x=>normTxt(x).charAt(0)).join(''),k=normTxt(r.klar).replace(/ /g,'');
+   if(z.length<4||k!==ini)continue;R.zeilen=z;R.loesung=k;R.aufgabe='Lest die Anfangsbuchstaben der Zeilen von oben nach unten. Welches Wort entsteht?';R.tipp1=R.tipp1||'Achtet nur auf den ersten Buchstaben jeder Zeile.'}
+  else if(typ==='zahlenschloss'){const code=String(r.code||'').replace(/\D/g,'');if(code.length<3||code.length>4)continue;R.loesung=code;R.aufgabe=sx(r.aufgabe,500)||'Welcher Zahlencode öffnet das Schloss?'}
+  else{const a=sx(r.aufgabe,700),l=sx(r.loesung,100);if(!a||!l)continue;R.aufgabe=a;R.loesung=l}
+  usedRounds[runde]=1;P.raetsel.push(R)}
+ return P}
+const PROP_CSS=`.rq{--paper:#fbf6e9;--tint:#2a2118;--akz:#7a1f2b;position:relative;margin:14px 0;padding:14px 18px;background:var(--paper);color:var(--tint);border-radius:4px;box-shadow:0 1px 4px #0003;break-inside:avoid;font-family:Georgia,serif;line-height:1.45}
+.rq h4{margin:0 0 .3em;font:700 17px Georgia,serif}.rq .rm{font-size:11px;opacity:.7;margin-bottom:6px;letter-spacing:.05em;text-transform:uppercase}.rq .rz{font-size:12px;opacity:.6;margin-top:8px;font-style:italic}
+.rq-brief{border-left:6px solid var(--akz)}.rq-brief .txt{font-family:"Caveat","Segoe Script","Bradley Hand",cursive;font-size:20px;line-height:1.35}
+.rq-zettel,.rq-notiz{background:#fff3a8;transform:rotate(-1.2deg);max-width:420px}.rq-notiz{background:#ffd6e0;transform:rotate(1deg)}.rq-zettel .txt,.rq-notiz .txt{font-family:"Caveat","Segoe Script",cursive;font-size:20px}
+.rq-quittung{font-family:"Courier New",monospace;border:1px dashed #555;background:#fff;max-width:370px}
+.rq-telegramm{font-family:"Courier New",monospace;text-transform:uppercase;background:#efe7c8;border-top:4px double #333;border-bottom:4px double #333}
+.rq-zeitung{background:#e9e3d2;font-family:"Times New Roman",serif;border:1px solid #888}.rq-zeitung .txt{column-count:2;column-gap:18px;text-align:justify}.rq-zeitung h4{font-size:22px;text-align:center;border-bottom:3px double #222;padding-bottom:4px}
+.rq-visitenkarte{max-width:350px;text-align:center;border:1px solid #bbb;background:#fff}
+.rq-kontoauszug{font-family:"Courier New",monospace;background:#fff;border:1px solid #aaa}
+.rq-karte{background:#fbf6e9;max-width:430px}.rq-karte svg{width:100%;height:auto;display:block}.rq-karte .leg{font-size:13px;margin:6px 0}.rq-foto .img.sc{height:150px;background:radial-gradient(circle at 50% 40%,#d9c7a0,#8a7653);display:flex;align-items:center;justify-content:center;gap:8px;font-size:44px;filter:sepia(.55) contrast(1.05);overflow:hidden}.rq-foto{background:#fff;padding:12px 12px 30px;max-width:330px;transform:rotate(1deg)}.rq-foto .img{height:130px;background:repeating-linear-gradient(45deg,#cfcfcf,#cfcfcf 8px,#e0e0e0 8px,#e0e0e0 16px);display:grid;place-items:center;font-size:12px;color:#555;text-align:center;padding:8px;margin-bottom:8px}
+.rq-etikett{max-width:310px;text-align:center;border:3px double var(--akz);background:#fff8e6;border-radius:8px}`;
+function reqHTML(r){
+ const t=r.typ||'zettel',who=[r.absender?'Von: '+r.absender:'',r.empfaenger&&!/spielleit/i.test(r.empfaenger)?'An: '+r.empfaenger:'',r.datum].filter(Boolean).map(esc).join(' · ');
+ const head=t==='telegramm'?'<div class="rm">Telegramm</div>':t==='quittung'?'<div class="rm">Quittung</div>':t==='zeitung'?'':`<div class="rm">${esc(REQ_TYPEN[t]||'')}${who?' · '+who:''}</div>`;
+ const body=t==='foto'&&r.motiv&&r.motiv.length?`<div class="img sc">${r.motiv.map(e=>`<span>${esc(e)}</span>`).join('')}</div><div class="txt"><b>${esc(r.ueberschrift)}</b><br>${para(r.text)}</div>`:t==='foto'?`<div class="img">${para(r.text)}</div><div class="txt">${esc(r.ueberschrift)}</div>`:t==='karte'&&r.raeume&&r.raeume.length?`<h4>${esc(r.ueberschrift)}</h4>${karteSVG(r)}<div class="txt">${para(r.text)}</div>`:`<h4>${esc(r.ueberschrift)}</h4><div class="txt">${para(r.text)}</div>`;
+ return `<div class="rq rq-${t}">${head}${t==='zeitung'&&who?`<div class="rm">${who}</div>`:''}${body}${r.zustand?`<div class="rz">${esc(r.zustand)}</div>`:''}</div>`}
+function karteSVG(r){const C=30,col=['#f3e9cf','#efe0bd'];const H=Math.max(...r.raeume.map(x=>x.y+x.h))*C+2;let o=`<svg viewBox="0 0 360 ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lageplan" style="background:#fbf6e9;border:1px solid #5a4630"><g font-family="Georgia,serif">`;
+ r.raeume.forEach((x,i)=>{const cx=(x.x+x.w/2)*C,cy=(x.y+x.h/2)*C,words=x.name.split(' '),mid=Math.ceil(words.length/2),lines=x.w<3&&words.length>1?[words.slice(0,mid).join(' '),words.slice(mid).join(' ')]:[x.name];
+  o+=`<rect x="${x.x*C}" y="${x.y*C}" width="${x.w*C}" height="${x.h*C}" fill="${col[i%2]}" stroke="#5a4630" stroke-width="2.5"/>`+lines.map((l,j)=>`<text x="${cx}" y="${cy-8+j*12}" font-size="11" text-anchor="middle" fill="#2a2118">${esc(l)}</text>`).join('')});
+ r.marken.forEach((m,i)=>{const x=r.raeume.find(q=>q.name===m.raum),same=r.marken.slice(0,i).filter(q=>q.raum===m.raum).length,cx=(x.x+x.w/2)*C+(same*22)-((r.marken.filter(q=>q.raum===m.raum).length-1)*11),cy=(x.y+x.h/2)*C+14;
+  o+=`<circle cx="${cx}" cy="${cy}" r="9" fill="#a3202f" stroke="#fff" stroke-width="1.5"/><text x="${cx}" y="${cy+4}" font-size="11" font-weight="700" text-anchor="middle" fill="#fff">${i+1}</text>`});
+ o+=`</g></svg>`;
+ if(r.marken.length)o+=`<div class="leg">${r.marken.map((m,i)=>`<b>${i+1}</b> ${esc(m.text)}`).join(' &nbsp; ')}</div>`;return o}
+const cipherStrip=n=>{const A='ABCDEFGHIJKLMNOPQRSTUVWXYZ';return `<div style="font:12px/1.6 'Courier New',monospace;letter-spacing:.12em;word-break:break-all">${A}<br>${A.slice(n)+A.slice(0,n)}</div>`};
+function raetselHTML(R,solution){
+ let h=`<div class="rq" style="--paper:#fff;border:2px solid var(--akz)"><div class="rm">${esc(RAETSEL_TYPEN[R.typ])} · Runde ${esc(R.runde)}</div><h4>${esc(R.titel)}</h4>${R.einleitung?`<p>${esc(R.einleitung)}</p>`:''}`;
+ if(R.typ==='caesar')h+=`<p style="font:700 20px 'Courier New',monospace;letter-spacing:.1em">${esc(R.verschluesselt)}</p><p class="rz">Schlüsselstreifen (obere Zeile wird zur unteren):</p>${cipherStrip(R.shift)}`;
+ else if(R.typ==='rueckwaerts'||R.typ==='anagramm')h+=`<p style="font:700 20px 'Courier New',monospace;letter-spacing:.08em">${esc(R.verschluesselt)}</p>`;
+ else if(R.typ==='spiegel')h+=`<p style="font:700 22px 'Courier New',monospace;letter-spacing:.1em;transform:scaleX(-1);display:inline-block">${esc(R.verschluesselt)}</p>`;
+ else if(R.typ==='a1z26')h+=`<p style="font:700 20px 'Courier New',monospace;letter-spacing:.06em;line-height:1.7">${esc(R.verschluesselt)}</p>`;
+ else if(R.typ==='morse')h+=`<p style="font:700 19px 'Courier New',monospace;letter-spacing:.12em;line-height:1.8;white-space:pre-wrap">${esc(R.verschluesselt)}</p><p class="rz">Morsetabelle:</p><div style="font:12px/1.7 'Courier New',monospace;word-spacing:.5em">${Object.keys(MORSE).filter(k=>/[A-Z]/.test(k)).map(k=>k+' '+MORSE[k]).join(' &nbsp; ')}</div>`;
+ else if(R.typ==='symbole')h+=`<p style="font:700 24px 'Courier New',monospace;line-height:1.7;white-space:pre-wrap">${esc(R.verschluesselt)}</p><p class="rz">Symboltabelle:</p><div style="font:13px/1.9 'Courier New',monospace">${R.key.map((y,i)=>String.fromCharCode(65+i)+' '+y).join(' &nbsp; ')}</div>`;
+ else if(R.typ==='akrostichon')h+=`<div style="font-style:italic;line-height:1.7">${R.zeilen.map(esc).join('<br>')}</div><p>${esc(R.aufgabe)}</p>`;
+ else h+=`<p>${esc(R.aufgabe)}</p>`;
+ if(solution)h+=`<p><b>Lösung:</b> ${esc(R.loesung)}</p>${R.herleitung?`<p class="rz">${esc(R.herleitung)}</p>`:''}${R.schaltet_frei?`<p class="rz">Schaltet frei: ${esc(R.schaltet_frei)}</p>`:''}${R.tipp1?`<p class="rz">Tipp 1: ${esc(R.tipp1)}</p>`:''}${R.tipp2?`<p class="rz">Tipp 2: ${esc(R.tipp2)}</p>`:''}`;
+ return h+'</div>'}
+function menuHTML(P){
+ const m=P.menue;
+ return `<div class="menu"><h2>${esc(m.titel)}</h2>${P.motto?`<p class="mot">${esc(P.motto)}</p>`:''}<div class="orn">❦</div>${m.gaenge.map(x=>`<div class="gg"><div class="gn">${esc(x.gang)}</div><div class="gt">${esc(x.name)}</div><div class="gd">${esc(x.beschreibung)}</div></div>`).join('')}${m.getraenke.length?`<div class="orn">❦</div><div class="gn">Zum Trinken</div>${m.getraenke.map(x=>`<div class="gd"><b>${esc(x.name)}</b> – ${esc(x.beschreibung)}</div>`).join('')}`:''}</div>`}
+const stilCSS=P=>{const S=STILE[P.stil]||STILE.viktorianisch;return `--sbg:${S.bg};--sink:${S.ink};--sakz:${P.akzent};--sfont:${S.font}`};
+const MENU_CSS=`.menu{background:var(--sbg);color:var(--sink);font-family:var(--sfont);text-align:center;padding:10mm 8mm;border:3px double var(--sakz);max-width:120mm;margin:0 auto}.menu h2{color:var(--sakz);font-size:22pt;margin:0 0 2mm}.menu .mot{font-style:italic;margin:0}.menu .orn{color:var(--sakz);font-size:16pt;margin:4mm 0}.menu .gn{font-size:9pt;letter-spacing:.18em;text-transform:uppercase;color:var(--sakz)}.menu .gt{font-size:14pt;font-weight:700;margin:1mm 0}.menu .gd{font-size:10.5pt;margin-bottom:4mm}.tk{width:92mm;max-width:100%;margin:0 auto 6mm;border:2px solid var(--sakz);outline:1px solid var(--sakz);outline-offset:-6px;background:var(--sbg);color:var(--sink);font-family:var(--sfont);text-align:center;break-inside:avoid}.tkh{padding:8mm 5mm 6mm}.tkh.flip{transform:rotate(180deg)}.tkh .orn{color:var(--sakz);font-size:13pt;letter-spacing:.3em}.tkn{font-size:21pt;line-height:1.1;font-weight:700;color:var(--sakz);margin:1mm 0}.tkr{font-size:10.5pt;font-style:italic}.tkg{font-size:8.5pt;letter-spacing:.22em;text-transform:uppercase;margin-top:3mm}.tkg b{font-size:12pt;letter-spacing:.06em}.tkfold{border-top:1px dashed var(--sakz);font-size:7pt;letter-spacing:.25em;text-transform:uppercase;color:var(--sakz);opacity:.75;padding:1mm 0;text-align:center}`;
+function tischHTML(g,P,f){const t=(P.tischkarten||[]).find(x=>x.figur===f.id)||{},h=`<div class="tkh%F%"><div class="orn">✦ ❦ ✦</div><div class="tkn">${esc(f.name)}</div><div class="tkr">${esc(t.titel||f.rolle)}</div><div class="tkg">Platz von <b>${esc(pname(f)||'Gast')}</b></div></div>`;
+ return `<div class="tk">${h.replace('%F%','')}<div class="tkfold">hier falten</div>${h.replace('%F%',' flip')}</div>`}
+function auftragHTML(b,mode){
+ const a=b&&b.auftrag;if(!a||!a.text)return '';
+ const rede=a.ausrede?`Wirst du dabei erwischt, musst du dich glaubhaft herausreden. Eine Idee: ${a.ausrede}`:'Wirst du dabei erwischt, musst du dich glaubhaft herausreden.';
+ if(mode==='doc')return `<div class="c"><h2>Dein Geheimauftrag</h2><p><b>${esc(a.wann)}:</b> ${esc(a.text)}</p><p><small>${esc(rede)}</small></p></div>`;
+ if(mode==='print')return `<div class="box"><b>GEHEIMAUFTRAG – ${esc(a.wann)}:</b> ${esc(a.text)}<br><i>${esc(rede)}</i></div>`;
+ return `<div class="card" style="border-color:var(--gold,#c9a227)"><span class="stamp">Geheimauftrag</span><p style="margin-top:10px"><b>${esc(a.wann)}:</b> ${esc(a.text)}</p><p class="muted small">${esc(rede)}</p></div>`}
+function fmtTermin(g){const t=g.termin||{};let d='[Datum]';if(t.datum){const x=new Date(t.datum+'T12:00:00');if(!isNaN(x))d=x.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+ const z=t.zeit?t.zeit+' Uhr':'[Uhrzeit]',o=(t.ort||'').trim()||'[Ort]';return {datum:d,zeit:z,ort:o,zeile:`${d} · ${z} · ${o}`}}
+function invHTML(g,P){const T=fmtTermin(g),E=P.einladung;
+ return `<div class="inv"><div class="orn">✦ ❦ ✦</div><span class="gn">Sie sind eingeladen</span><h2>${esc(E.ueberschrift||g.titel)}</h2>${P.motto?`<p class="mot">${esc(P.motto)}</p>`:''}<div class="rule"></div><p class="itext">${esc(E.text)}</p><div class="rule"></div><div class="when"><div><span class="gn">Wann</span><b>${esc(T.datum)}</b><span>${esc(T.zeit)}</span></div><div><span class="gn">Wo</span><b>${esc(T.ort)}</b></div></div>${E.kostuem?`<div class="dress"><span class="gn">Dresscode</span>${esc(E.kostuem)}</div>`:''}<div class="orn">✦ ❦ ✦</div></div>`}
+const INV_CSS=`.inv{background:var(--sbg);color:var(--sink);font-family:var(--sfont);text-align:center;padding:12mm 9mm;border:2px solid var(--sakz);outline:1px solid var(--sakz);outline-offset:-8px;max-width:150mm;margin:0 auto}.inv h2{color:var(--sakz);font-size:26pt;line-height:1.1;margin:3mm 0 1mm}.inv .mot{font-style:italic;margin:0 0 2mm}.inv .orn{color:var(--sakz);font-size:14pt;letter-spacing:.3em;margin:3mm 0}.inv .gn{display:block;font-size:8.5pt;letter-spacing:.22em;text-transform:uppercase;color:var(--sakz)}.inv .rule{height:1px;background:linear-gradient(90deg,transparent,var(--sakz),transparent);margin:4mm auto;width:70%}.inv .itext{font-size:11pt;line-height:1.6;white-space:pre-line}.inv .when{display:flex;gap:8mm;justify-content:center;flex-wrap:wrap;margin:3mm 0}.inv .when b{display:block;font-size:13pt}.inv .dress{font-size:10.5pt;margin-top:3mm}`;
+function materialDoc(g){
+ const P=g.paket;if(!P)return '';const pb='<div class="pb"></div>',S=STILE[P.stil]||STILE.viktorianisch;
+ const copies=Math.max(2,Math.ceil(g.figuren.length/2));
+ const einl=`<section class="ein" style="${stilCSS(P)}">${invHTML(g,P)}</section>`;
+ const aufk=(P.auftraege||[]).length?`<section><h1 class="sm">Geheimauftrags-Karten – ausschneiden und jedem Gast einzeln vorab geben</h1><div class="two">${P.auftraege.map(a=>{const f=g.figuren.find(x=>x.id===a.figur)||{},h=g.hinweise.find(x=>x.id===a.bei_hinweis)||{};return `<div class="menu" style="max-width:none;padding:6mm;${stilCSS(P)}"><div class="gn">Streng geheim · nur für ${esc(pname(f)||f.name)}</div><div class="gt" style="font-size:12pt">Sobald der Hinweis „${esc(h.titel)}“ vorgelesen wird:</div><div class="gd">${esc(a.auftrag)}</div><div class="gd"><i>Wirst du erwischt, rede dich heraus. Idee: ${esc(a.ausrede)}</i></div></div>`}).join('')}</div></section>`:'';
+ const menus=`<section style="${stilCSS(P)}"><h1 class="sm">Menükarten – ausschneiden, eine pro zwei Gäste</h1><div class="two">${Array.from({length:copies},()=>menuHTML(P)).join('')}</div></section>`;
+ const tisch=`<section style="${stilCSS(P)}"><h1 class="sm">Tischkarten – falten und aufstellen</h1><div class="two">${g.figuren.map(f=>tischHTML(g,P,f)).join('')}</div></section>`;
+ const reqs=P.requisiten.length?`<section><h1 class="sm">Requisiten – ausdrucken und in der passenden Runde übergeben</h1>${[1,2,3].map(r=>{const l=P.requisiten.filter(x=>+(g.hinweise.find(h=>h.id===x.hinweis)||{}).runde===r);return l.length?`<h3>Runde ${r}</h3>${l.map(x=>`<p class="sm">Zu Hinweis „${esc((g.hinweise.find(h=>h.id===x.hinweis)||{}).titel)}“</p>${reqHTML(x)}`).join('')}`:''}).join('')}</section>`:'';
+ const raet=P.raetsel.length?`<section><h1 class="sm">Rätselkarten</h1>${P.raetsel.map(r=>raetselHTML(r,false)).join('')}</section>`:'';
+ const auf=P.aufgaben.length?`<section><h1 class="sm">Aufgabenkarten</h1><div class="two">${P.aufgaben.map(a=>`<div class="menu" style="max-width:none;${stilCSS(P)}"><div class="gn">Runde ${esc(a.runde)} · ca. ${esc(a.dauer_min)} Min.</div><div class="gt">${esc(a.titel)}</div><div class="gd">${esc(a.anleitung)}</div></div>`).join('')}</div></section>`:'';
+ const host=`<section><h1>Nur für die Spielleitung</h1><h3>Bastel-Tipps zu den Requisiten</h3><ul>${P.requisiten.map(r=>`<li><b>${esc(r.ueberschrift)}</b> (${esc(REQ_TYPEN[r.typ])}): ${esc(r.bastel||'ausdrucken, knicken, mit Teebeutel einfärben')}</li>`).join('')}</ul><h3>Rätsel mit Lösung</h3>${P.raetsel.map(r=>raetselHTML(r,true)).join('')||'<p>Keine Rätsel.</p>'}<h3>Menü: das steckt dahinter</h3><ul>${P.menue.gaenge.map(x=>`<li><b>${esc(x.gang)}:</b> ${esc(x.name)} = ${esc(x.umsetzung)}</li>`).join('')}</ul><h3>Einkaufs- und Bastelliste</h3><ul>${P.einkauf.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></section>`;
+ return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${esc(g.titel)} – Material</title><link href="https://fonts.googleapis.com/css2?family=Caveat&family=Playfair+Display&family=Lora&family=Poiret+One&family=Special+Elite&display=swap" rel="stylesheet"><style>
+body{font:11pt/1.5 Georgia,serif;color:#111;max-width:190mm;margin:10mm auto;padding:0 6mm}h1{font-size:15pt}h3{font-size:12pt;margin:5mm 0 2mm}.sm{font-size:10pt;color:#555}.pb{page-break-after:always;break-after:page;height:0}section{margin-bottom:8mm}.two{display:grid;grid-template-columns:1fr 1fr;gap:6mm}.ein{break-after:page}
+${PROP_CSS}${MENU_CSS}${INV_CSS}@media print{.rq{box-shadow:none;border:1px solid #bbb}.two .menu{break-inside:avoid}section{break-after:page}}@media screen{section{border-top:2px dashed #ccc;padding-top:6mm}}</style></head><body>
+<h1>${esc(g.titel)} – Material-Paket</h1><p class="sm">Stil: ${esc(S.n)} · ${esc(P.motto)}</p>${einl}${menus}${tisch}${aufk}${reqs}${raet}${auf}${host}</body></html>`}
+
+/* ---------- Spielansicht ---------- */
+const G=()=>S.game;
+const fig=id=>G().figuren.find(f=>f.id===id)||{name:'?'};
+const pname=f=>{const i=+String(f.id).slice(1)-1;return(G().spieler||[])[i]||''};
+const clueBy=id=>G().hinweise.find(h=>h.id===id);
+const visRound=()=>S.phase<=0?0:Math.min(3,Math.max(1,S.phase-1));
+const TABS=[['leiter','Spielleitung'],['spieler','Rollen'],['hinweise','Hinweise'],['material','Material'],['qualitaet','Qualität'],['export','Drucken & Teilen']];
+
+function render(){
+ const g=G();if(!g){show('setup');return}
+ $('#gtitle').textContent=g.titel||'Krimidinner';
+ $('#gsub').textContent=[g.untertitel,g.cfg?DIFFS[g.cfg.diff]?.[0]:'',g.figuren.length+' Personen'].filter(Boolean).join(' · ');
+ $('#tabs').innerHTML=TABS.map(([k,t])=>`<button role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${t}</button>`).join('');
+ const v={leiter:vLeiter,spieler:vSpieler,hinweise:vHinweise,material:vMaterial,qualitaet:vQual,export:vExport}[S.tab]||vLeiter;
+ $('#view').innerHTML=v(g);
+ if(S.fb&&!fbConn&&FBM())fbResume();
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.tab;save();render()};
+$('#btnNew').onclick=()=>show('setup');
+
+function clueCard(h,secret){return `<div class="clue"><span class="tag">${esc(h.id.replace('h','Hinweis '))}</span><h4>${esc(h.titel)}</h4><p>${esc(h.text)}</p><div class="meta">${esc(h.art||'')} · Runde ${esc(h.runde)} · ${h.bringt_ein==='host'?'bringt die Spielleitung ein':'bringt '+esc(fig(h.bringt_ein).name)+' ein'}</div>${secret?`<div class="secret"><b>Bedeutung:</b> ${esc(h.bedeutung)}${h.falsche_faehrte?' <span class="pill warn">falsche Fährte</span>':''}</div>`:''}<div class="row" style="margin-top:8px"><button class="small" data-big="${esc(h.id)}">Groß zeigen</button></div></div>`}
+
+function vLeiter(g){
+ const L=g.leitung||{},p=S.phase;
+ let h=`<div class="phases" role="list">${PHASES.map((t,i)=>`<button data-phase="${i}" ${i===p?'aria-current="step"':''} class="${i<p?'past':''}">${t}</button>`).join('')}</div><div class="card" style="margin-top:12px">`;
+ if(p===0){
+  h+=`<h3>Vorbereitung</h3><dl class="kv"><dt>Setting</dt><dd>${esc(g.setting?.ort)}, ${esc(g.setting?.zeit)}</dd><dt>Anlass</dt><dd>${esc(g.setting?.anlass)}</dd><dt>Opfer</dt><dd>${esc(g.opfer?.name)} – ${esc(g.opfer?.beschreibung)}</dd></dl>
+  <h3 style="margin-top:18px">Besetzung</h3><dl class="kv">${g.figuren.map(f=>`<dt>${esc(pname(f))}</dt><dd><b>${esc(f.name)}</b>, ${esc(f.rolle)}</dd>`).join('')}</dl>
+  <p class="muted small">Schick allen vorab ihre Rolle (Reiter „Drucken & Teilen“) oder lass sie am Abend auf diesem Handy nachlesen.</p>
+  ${roomCard(g)}
+  ${L.vorbereitung?`<h3 style="margin-top:18px">Checkliste</h3><ul class="clean">${L.vorbereitung.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  ${L.menue?`<h3 style="margin-top:18px">Menü</h3><dl class="kv">${L.menue.map(m=>`<dt>${esc(m.gang)}</dt><dd>${esc(m.gericht)}</dd>`).join('')}</dl>`:''}
+  ${L.deko?`<h3 style="margin-top:18px">Deko &amp; Musik</h3><ul class="clean">${L.deko.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p>${esc(L.musik)}</p>`:''}`;
+ }else if(p===1){
+  h+=`<h3>Begrüßung</h3><p class="muted small">Zum Vorlesen:</p><div class="read">${esc(L.begruessung)}</div><dl class="kv"><dt>Todesursache</dt><dd>${esc(g.opfer?.todesursache)}</dd><dt>Gefunden</dt><dd>${esc(g.opfer?.fundort)}, ${esc(g.opfer?.fundzeit)}</dd></dl><p class="muted small">Danach stellt sich jede Figur kurz vor (Rollenheft: Einleitung).</p>`;
+ }else if(p<=4){
+  const r=p-1,R=(L.runden||[]).find(x=>+x.runde===r)||{};
+  const host=g.hinweise.filter(x=>+x.runde===r&&x.bringt_ein==='host'),pl=g.hinweise.filter(x=>+x.runde===r&&x.bringt_ein!=='host');
+  h+=`<h3>Runde ${r}${R.dauer_min?` <span class="muted small">· ca. ${esc(R.dauer_min)} Min.</span>`:''}</h3><div class="read">${esc(R.vorlesen)}</div><p>${esc(R.anleitung)}</p>
+  <h3 style="margin-top:18px">Deine Hinweise in dieser Runde</h3><div class="clues">${host.map(x=>clueCard(x,false)).join('')||'<p class="muted">Keine.</p>'}</div>
+  ${pl.length?`<h3 style="margin-top:18px">Diese Hinweise bringen die Gäste ein</h3><ul class="clean">${pl.map(x=>`<li><b>${esc(fig(x.bringt_ein).name)}</b> (${esc(pname(fig(x.bringt_ein)))}): ${esc(x.titel)}</li>`).join('')}</ul>`:''}${paketRound(g,r)}`;
+ }else if(p===5){
+  const n=Object.keys(S.votes).length;
+  h+=`<h3>Abstimmung</h3><p>${esc(L.abstimmung||'Jede Person stimmt geheim ab, wer der Täter ist.')}</p><p class="muted">Gebt das Handy reihum weiter. Wer dran ist, tippt auf den eigenen Namen.</p>
+  <div class="names">${g.figuren.map(f=>`<button data-voter="${esc(f.id)}" class="${S.votes[f.id]?'on':''}"><b>${esc(pname(f)||f.name)}</b><span class="muted small">${S.votes[f.id]?'hat abgestimmt':'noch offen'}</span></button>`).join('')}</div>
+  <p style="margin-top:12px"><b>${n} von ${g.figuren.length}</b> haben abgestimmt.</p><div class="row"><button data-phase="6" class="primary">Zur Auflösung</button>${n?'<button data-resetvotes="1" class="ghost">Stimmen zurücksetzen</button>':''}</div>`;
+ }else{
+  const t=fig(g.taeter),tally={};for(const v of Object.values(S.votes))tally[v]=(tally[v]||0)+1;const nv=Object.keys(S.votes).length;
+  h+=`<h3>Auflösung</h3>${S.revealed?`<div class="read">${esc(L.aufloesung)}</div><p><span class="stamp">Täter: ${esc(t.name)} (${esc(pname(t))})</span></p>
+  ${nv?`<h3 style="margin-top:18px">So habt ihr abgestimmt</h3>${g.figuren.map(f=>{const c=tally[f.id]||0;return `<div style="margin:6px 0"><div class="row" style="justify-content:space-between"><span>${esc(f.name)}${f.id===g.taeter?' <span class="pill bad">Täter</span>':''}</span><span>${c}</span></div><div class="bar"><i style="width:${nv?Math.round(c/nv*100):0}%"></i></div></div>`}).join('')}<p>Richtig lagen: ${esc(Object.entries(S.votes).filter(([,v])=>v===g.taeter).map(([k])=>pname(fig(k))||fig(k).name).join(', ')||'niemand')}</p>`:''}
+  <h3 style="margin-top:18px">Der Lösungsweg</h3><ol>${(g.loesungsweg||[]).map(s=>`<li>${esc(s.folgerung)} <span class="muted small">(${(s.hinweise||[]).map(id=>esc((clueBy(id)||{}).titel||id)).join(', ')})</span></li>`).join('')}</ol>
+  <h3 style="margin-top:18px">Die falschen Fährten</h3><ul class="clean">${(g.entlastung||[]).map(e=>`<li><b>${esc(fig(e.figur).name)}:</b> ${esc(e.erklaerung)}</li>`).join('')}</ul>`
+  :`<p>Erst aufdecken, wenn alle abgestimmt haben.</p><button class="primary" data-reveal="1">Auflösung aufdecken</button>`}`;
+ }
+ h+=`</div><div class="row" style="justify-content:space-between">${p>0?`<button data-phase="${p-1}">← ${PHASES[p-1]}</button>`:'<span></span>'}${p<6?`<button class="primary" data-phase="${p+1}">${PHASES[p+1]} →</button>`:''}</div>`;
+ return h;
+}
+
+/* ---------- Live-Raum (nur Eigenbetrieb): Gäste öffnen ihre Rolle auf dem eigenen Handy ---------- */
+const roomUrl=()=>S.room?location.origin+'/r/'+S.room.code:'';
+async function roomCall(action,body,method='POST'){
+ const r=await fetch('/api/room/'+S.room.code+'/'+action+(method==='GET'?'?key='+encodeURIComponent(S.room.key):''),{method,headers:{'content-type':'application/json'},body:method==='GET'?undefined:JSON.stringify(body)});
+ if(r.status===404){S.room=null;S.roomState=null;save();render();throw new Error('Raum abgelaufen')}
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Fehler');return d}
+function roomApply(d){
+ S.roomState={claims:d.claims};
+ for(const [v,t] of Object.entries(d.votes||{}))S.votes[v]=t;
+ }
+async function roomSync(extra){
+ if(!S.room)return;
+ try{const d=await roomCall('host',Object.assign({key:S.room.key,phase:S.phase,revealed:!!S.revealed},extra||{}));roomApply(d)}catch(e){}}
+async function roomOpen(){
+ try{
+  const r=await fetch('/api/room',{method:'POST',headers:{'content-type':'application/json','x-code':(S.code||'').trim()},body:JSON.stringify({game:S.game,phase:S.phase,revealed:!!S.revealed,votes:S.votes})});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Fehler '+r.status);
+  S.room={code:d.code,key:d.key,titel:S.game.titel};S.roomState={claims:{}};save();render()
+ }catch(e){flash(e.message)}}
+function roomCard(g){
+ if(!SERVER)return lrCard(g);
+ if(!S.room)return `<div class="card"><h3>Live-Raum für die Handys der Gäste</h3><p class="muted">Jeder Gast öffnet einen Link und sieht nur seine eigene Rolle, seine Hinweise und die Abstimmung. Wenn du die Runde wechselst, erscheint alles live bei allen.</p><button class="primary" data-roomopen="1">Live-Raum eröffnen</button></div>`;
+ const cl=(S.roomState||{}).claims||{},n=g.figuren.filter(f=>cl[f.id]).length;
+ return `<div class="card"><h3>Live-Raum</h3><p class="muted">Schick den Gästen diesen Link oder lass sie ihn mit dem Handy eintippen:</p>
+ <p class="big" style="margin:.2em 0"><b>${esc(S.room.code)}</b></p><p style="word-break:break-all"><a href="${esc(roomUrl())}" target="_blank" rel="noopener">${esc(roomUrl())}</a></p>
+ <div class="row"><button data-roomcopy="1">Link kopieren</button><button class="ghost" data-roomclose="1">Raum schließen</button></div>
+ <p style="margin-top:12px"><b>${n} von ${g.figuren.length}</b> Plätzen sind belegt.</p>
+ <div class="names">${g.figuren.map(f=>`<div class="row" style="justify-content:space-between"><span>${esc(pname(f)||f.name)} <span class="muted small">${esc(f.name)}</span></span>${cl[f.id]?`<span class="pill ok">dabei</span><button class="small" data-roomfree="${esc(f.id)}">freigeben</button>`:'<span class="pill">offen</span>'}</div>`).join('')}</div>
+ <p class="muted small">Gäste ohne Handy lesen weiter auf diesem Gerät. Ihre Stimmen trägst du in der Abstimmung wie gewohnt ein.</p></div>`}
+setInterval(async()=>{
+ if(!SERVER||!S.room||!S.game||$('#game').classList.contains('hide'))return;
+ if(S.room.titel&&S.room.titel!==S.game.titel){S.room=null;save();render();return}
+ try{
+  const before=JSON.stringify([S.roomState,S.votes]);
+  roomApply(await roomCall('host',null,'GET'));
+  if(before!==JSON.stringify([S.roomState,S.votes])){save();if(S.tab==='leiter'&&(S.phase===0||S.phase===5||S.phase===6)||S.tab==='export')render()}
+ }catch(e){}
+},3000);
+
+
+/* ---------- Live-Raum auf claude.ai: Gäste lesen mit, jede Rolle ist einzeln verschlüsselt ---------- */
+/* Gäste dürfen in der geteilten Datenbank nichts schreiben. Deshalb läuft nur die Richtung Spielleitung -> Gäste.
+   Der persönliche Code (RAUM-NR-GEHEIMNIS) ist zugleich der Schlüssel zum eigenen Heft. */
+const LR_AL='ABCDEFGHJKMNPQRSTUVWXYZ23456789',LR_LINK='https://claude.ai/artifact/Y5TJumn4FaqFo3HabBjyrV';
+const lrRand=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>LR_AL[b%LR_AL.length]).join('');
+const lrEnc=new TextEncoder(),lrDec=new TextDecoder();
+const lrB64=u=>{let s='';const a=new Uint8Array(u);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
+const lrUn=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function lrKey(secret,salt){const m=await crypto.subtle.importKey('raw',lrEnc.encode(secret),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:150000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function lrSeal(key,obj){const iv=crypto.getRandomValues(new Uint8Array(12));return{iv:lrB64(iv),ct:lrB64(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,lrEnc.encode(JSON.stringify(obj))))}}
+async function lrOpen(key,p){return JSON.parse(lrDec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:lrUn(p.iv)},key,lrUn(p.ct))))}
+const lrClue=h=>({id:h.id,titel:h.titel,text:h.text,art:h.art,runde:h.runde});
+const lrKeys={};let lrChain=Promise.resolve();
+const lrCode=(f)=>S.lr.code+'-'+(+String(f.id).slice(1))+'-'+S.lr.secrets[f.id];
+function lrPublish(force){
+ lrChain=lrChain.then(async()=>{
+  const L=S.lr,g=G();if(!DB||!L||!g)return;
+  const ph=S.phase,round=visRound(),rev=ph>=6&&!!S.revealed;
+  const pub={titel:g.titel||'',untertitel:g.untertitel||'',phase:ph,round,revealed:rev,
+   figuren:g.figuren.map(f=>({id:f.id,name:f.name,rolle:f.rolle,spieler:pname(f)})),
+   hinweise:g.hinweise.filter(h=>h.bringt_ein==='host'&&+h.runde<=round).map(lrClue),updated:Date.now()};
+  if(ph>=1)pub.opfer={name:g.opfer?.name||'',beschreibung:g.opfer?.beschreibung||'',todesursache:g.opfer?.todesursache||'',fundort:g.opfer?.fundort||'',fundzeit:g.opfer?.fundzeit||''};
+  if(rev){const richtig=Object.entries(S.votes||{}).filter(([,v])=>v===g.taeter).map(([k])=>fig(k).name);pub.aufloesung={taeter:g.taeter,text:g.leitung?.aufloesung||'',richtig}}
+  await DB.doc('rooms/'+L.code).set(pub);
+  if(force||L.written!==round){
+   for(const f of g.figuren){
+    const key=lrKeys[f.id]||(lrKeys[f.id]=await lrKey(L.secrets[f.id],lrUn(L.salts[f.id])));
+    const b=(g.hefte||{})[f.id]||{},base=Object.assign({},b);delete base.runden;
+    const parts={0:await lrSeal(key,{heft:base,alibi:f.alibi_behauptet||''})};
+    for(let r=1;r<=round;r++)parts[r]=await lrSeal(key,{heft:(b.runden||[]).find(x=>+x.runde===r)||null,eigene:g.hinweise.filter(h=>h.bringt_ein===f.id&&+h.runde===r).map(lrClue)});
+    await DB.doc('rooms/'+L.code+'/figs/'+f.id).set({salt:L.salts[f.id],parts});
+   }
+   L.written=round;save();
+  }
+ }).catch(e=>{S.lrErr=(e&&e.message)||'Fehler beim Veröffentlichen';if(!$('#game').classList.contains('hide'))render()});
+ return lrChain}
+async function lrOpenRoom(){
+ if(!DB){flash('Die Datenbank ist in dieser Ansicht nicht erreichbar.');return}
+ const g=G(),secrets={},salts={};
+ for(const f of g.figuren){secrets[f.id]=lrRand(6);salts[f.id]=lrB64(crypto.getRandomValues(new Uint8Array(16)))}
+ S.lr={code:lrRand(4),secrets,salts,titel:g.titel,written:-1};S.lrErr='';for(const k of Object.keys(lrKeys))delete lrKeys[k];save();render();lrPublish(true)}
+async function lrCloseRoom(){
+ const L=S.lr,g=G();S.lr=null;save();render();if(!DB||!L)return;
+ try{for(const f of g.figuren)await DB.doc('rooms/'+L.code+'/figs/'+f.id).delete();await DB.doc('rooms/'+L.code).delete()}catch(e){}}
+function lrCard(g){
+ if(FBM())return fbCard(g);
+ if(!DB)return '';
+ if(S.lr&&S.lr.titel!==g.titel){S.lr=null}
+ if(!S.lr)return `<div class="card"><h3>Live-Raum für die Handys der Gäste</h3><p class="muted">Jeder Gast bekommt einen persönlichen Code und sieht damit auf dem eigenen Handy nur seine Rolle, seine Hinweise und die Hinweise der Spielleitung. Wechselst du die Runde, erscheinen die neuen Hinweise live.</p>
+ <p class="muted small">Voraussetzung: Die App ist über „Teilen“ mit einem Link freigegeben, und die Gäste sind bei claude.ai angemeldet (ein kostenloses Konto genügt). Abstimmen geht hier nicht auf dem Gast-Handy, die Stimmen trägst du wie gewohnt ein.</p>
+ <button class="primary" data-lropen="1">Live-Raum eröffnen</button></div>`;
+ return `<div class="card"><h3>Live-Raum ${esc(S.lr.code)}</h3><p class="muted">Schick jedem Gast seinen persönlichen Code. Er öffnet die App, tippt auf „Ich bin Gast“ und gibt den Code ein.</p>
+ <div class="names">${g.figuren.map(f=>`<button data-lrcopy="${esc(f.id)}"><b>${esc(pname(f)||f.name)}</b><span class="muted small">${esc(f.name)} · ${esc(lrCode(f))} · Nachricht kopieren</span></button>`).join('')}</div>
+ ${S.lrErr?`<p role="alert">${esc(S.lrErr)}</p>`:''}
+ <div class="row" style="margin-top:12px"><button data-lrsync="1">Neu veröffentlichen</button><button class="ghost" data-lrclose="1">Raum schließen</button></div>
+ <p class="muted small">Bis die Hinweise einer Runde freigegeben sind, gibt es sie auf dem Gast-Handy nicht, auch nicht verschlüsselt.</p></div>`}
+
+
+/* ---------- Live-Raum über Firebase (GitHub Pages): Gäste treten per Code bei, Rollen Ende-zu-Ende verschlüsselt ---------- */
+/* Gleiche Technik wie die Clocktower-App: anonyme Anmeldung, ECDH + AES-GCM. Die Datei js/net.js gibt es nur in der Pages-Version. */
+const FBM=()=>typeof Net!=='undefined'&&Net.configured()&&!window.claude;
+let fbApi=null,fbConn=false,fbOff=[],fbPlayers={},fbChain=Promise.resolve(),fbSeen={};
+const fbP=c=>'krimi/'+c;
+const fbQueue=fn=>{fbChain=fbChain.then(fn).catch(e=>{S.fbErr=(e&&e.message)||'Fehler';if(!$('#game').classList.contains('hide'))render()});return fbChain};
+async function fbOpenRoom(){
+ try{
+  fbApi=await Net.init();const g=G();let code='';
+  for(let i=0;i<5;i++){const c=Net.newCode();if(!(await fbApi.get(fbP(c)+'/meta'))){code=c;break}}
+  if(!code)throw new Error('Kein freier Code gefunden, bitte nochmal versuchen.');
+  const keys=await Net.genKeys();
+  await fbApi.set(fbP(code)+'/meta',{host:fbApi.uid,hostPub:keys.pub,created:Date.now(),titel:g.titel||''});
+  const secrets={},salts={};for(const f of g.figuren){secrets[f.id]=lrRand(10);salts[f.id]=lrB64(crypto.getRandomValues(new Uint8Array(16)))}
+  S.fb={code,priv:keys.priv,pub:keys.pub,titel:g.titel,epoch:0,sent:{},secrets,salts};S.fbErr='';save();
+  for(const f of g.figuren){const b=(g.hefte||{})[f.id]||{},base=Object.assign({},b);delete base.runden;
+   const key=await lrKey(secrets[f.id],lrUn(salts[f.id]));
+   await fbApi.set(fbP(code)+'/vorab/'+f.id,{salt:salts[f.id],part:await lrSeal(key,{heft:base,alibi:f.alibi_behauptet||''})})}
+
+  fbListen();fbPublish();render();
+ }catch(e){S.fbErr=e.message;flash('Live-Raum: '+e.message);render()}}
+async function fbResume(){
+ if(fbConn||!S.fb||!FBM())return;fbConn=true;
+ try{fbApi=await Net.init();fbListen();fbPublish()}catch(e){fbConn=false;S.fbErr=e.message}}
+function fbListen(){
+ for(const o of fbOff)try{o()}catch(e){}fbOff=[];fbConn=true;const L=S.fb;if(!L||!fbApi)return;
+ fbOff.push(fbApi.listen(fbP(L.code)+'/players',v=>{fbPlayers=v||{};fbPush();if(S.tab==='leiter'&&S.phase===0||S.tab==='export')render()}));
+ fbOff.push(fbApi.listen(fbP(L.code)+'/inbox',v=>fbInbox(v||{})))}
+function fbPublish(){
+ return fbQueue(async()=>{
+  const L=S.fb,g=G();if(!L||!fbApi||!g)return;
+  const ph=S.phase,round=visRound(),rev=ph>=6&&!!S.revealed;
+  const pub={titel:g.titel||'',untertitel:g.untertitel||'',phase:ph,round,revealed:rev,epoch:L.epoch||0,
+   figuren:g.figuren.map(f=>({id:f.id,name:f.name,rolle:f.rolle,spieler:pname(f)})),
+   hinweise:g.hinweise.filter(h=>h.bringt_ein==='host'&&+h.runde<=round).map(lrClue),updated:Date.now()};
+  if(ph>=1)pub.opfer={name:g.opfer?.name||'',beschreibung:g.opfer?.beschreibung||'',todesursache:g.opfer?.todesursache||'',fundort:g.opfer?.fundort||'',fundzeit:g.opfer?.fundzeit||''};
+  if(rev){const richtig=Object.entries(S.votes||{}).filter(([,v])=>v===g.taeter).map(([k])=>fig(k).name);pub.aufloesung={taeter:g.taeter,text:g.leitung?.aufloesung||'',richtig}}
+  await fbApi.set(fbP(L.code)+'/public',pub);
+  await fbPushNow()})}
+const fbPush=()=>fbQueue(fbPushNow);
+async function fbPushNow(){
+ const L=S.fb,g=G();if(!L||!fbApi||!g)return;const round=visRound();
+ for(const [uid,p] of Object.entries(fbPlayers)){
+  if(!p||!p.pub||!p.fig)continue;const f=g.figuren.find(x=>x.id===p.fig);if(!f)continue;
+  const sig=round+'|'+p.pub.x+p.pub.y+'|'+p.fig;if((L.sent||{})[uid]===sig)continue;
+  const key=await Net.shared(L.priv,p.pub);
+  const b=(g.hefte||{})[f.id]||{},base=Object.assign({},b);delete base.runden;
+  const parts={0:await Net.seal(key,{heft:base,alibi:f.alibi_behauptet||''})};
+  for(let r=1;r<=round;r++)parts[r]=await Net.seal(key,{heft:(b.runden||[]).find(x=>+x.runde===r)||null,eigene:g.hinweise.filter(h=>h.bringt_ein===f.id&&+h.runde===r).map(lrClue)});
+  await fbApi.set(fbP(L.code)+'/cards/'+uid,{parts,fig:p.fig});
+  L.sent=L.sent||{};L.sent[uid]=sig;save()}}
+function fbInbox(v){
+ fbQueue(async()=>{
+  const L=S.fb;if(!L)return;let changed=false;
+  for(const [uid,m] of Object.entries(v)){
+   const p=fbPlayers[uid];if(!p||!p.pub||!p.fig||!m||!m.vote)continue;
+   if(fbSeen[uid]===m.vote.ct)continue;fbSeen[uid]=m.vote.ct;
+   try{const o=await Net.open(await Net.shared(L.priv,p.pub),m.vote);
+    if(o&&o.epoch===(L.epoch||0)&&G().figuren.some(f=>f.id===o.target)&&o.target!==p.fig&&S.votes[p.fig]!==o.target){S.votes[p.fig]=o.target;changed=true}}catch(e){}}
+  if(changed){save();if(S.tab==='leiter'&&(S.phase===5||S.phase===6))render()}})}
+function fbResetVotes(){const L=S.fb;if(!L||!fbApi)return;L.epoch=(L.epoch||0)+1;fbSeen={};save();fbApi.remove(fbP(L.code)+'/inbox').catch(()=>{});fbPublish()}
+async function fbCloseRoom(){
+ const L=S.fb;for(const o of fbOff)try{o()}catch(e){}fbOff=[];fbConn=false;fbPlayers={};S.fb=null;save();render();
+ if(L&&fbApi)try{await fbApi.remove(fbP(L.code))}catch(e){}}
+function fbCard(g){
+ if(!S.fb)return `<div class="card"><h3>Live-Raum für die Handys der Gäste</h3><p class="muted">Jeder Gast öffnet den Link oder gibt den Code ein, wählt seine Figur und sieht nur die eigene Rolle, seine Hinweise und die Hinweise der Spielleitung. Wechselst du die Runde, erscheinen die neuen Hinweise live. Abgestimmt wird geheim auf dem Handy.</p><button class="primary" data-fbopen="1">Live-Raum eröffnen</button>${S.fbErr?`<p role="alert">${esc(S.fbErr)}</p>`:''}</div>`;
+ const link=location.origin+location.pathname+'?raum='+S.fb.code,taken={};for(const p of Object.values(fbPlayers))if(p&&p.fig)taken[p.fig]=1;
+ const n=g.figuren.filter(f=>taken[f.id]).length;
+ return `<div class="card"><h3>Live-Raum</h3><p class="muted">Code für die Gäste:</p><p class="big" style="margin:.1em 0"><b>${esc(S.fb.code)}</b></p><p style="word-break:break-all"><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p>
+ <div class="row"><button data-fbcopy="1">Link kopieren</button><button class="ghost" data-fbclose="1">Raum schließen</button></div>
+ <p style="margin-top:12px"><b>${n} von ${g.figuren.length}</b> Plätzen sind belegt.</p>
+ <div class="names">${g.figuren.map(f=>`<div class="row" style="justify-content:space-between"><span>${esc(pname(f)||f.name)} <span class="muted small">${esc(f.name)}</span></span>${taken[f.id]?`<span class="pill ok">dabei</span><button class="small" data-fbfree="${esc(f.id)}">freigeben</button>`:'<span class="pill">offen</span>'}<button class="small" data-fbvorab="${esc(f.id)}">Vorab-Link kopieren</button></div>`).join('')}</div>
+ <p class="muted small">Der Vorab-Link ist persönlich: Der Gast liest damit schon vor dem Abend sein Heft, ohne dass du online sein musst. Schick jedem nur seinen eigenen.</p>
+ ${S.fbErr?`<p role="alert">${esc(S.fbErr)}</p>`:''}<p class="muted small">Gäste ohne Handy lesen weiter auf diesem Gerät. Halte diese Seite offen: Sie verschlüsselt die Rollen für jeden Gast.</p></div>`}
+async function fbFree(figId){
+ const L=S.fb;if(!L||!fbApi)return;
+ for(const [uid,p] of Object.entries(fbPlayers))if(p&&p.fig===figId){await fbApi.remove(fbP(L.code)+'/players/'+uid);await fbApi.remove(fbP(L.code)+'/cards/'+uid);delete L.sent[uid]}
+ await fbApi.remove(fbP(L.code)+'/claims/'+figId);save()}
+
+/* --- Gast (Firebase) --- */
+async function fbGuestStart(){
+ gState={pub:null,parts:{},err:'',show:false,fb:true,claims:{}};
+ let code='',saved=null;try{saved=JSON.parse(localStorage.getItem('mordsdinner-fbgast')||'null')}catch(e){}
+ const qp=new URLSearchParams(location.search),hk=(location.hash.match(/[#&]k=([A-Za-z0-9]+)/)||[])[1];
+ if(qp.get('f')&&hk&&qp.get('raum'))gState.vorabReq={code:qp.get('raum').toUpperCase(),fig:'c'+(+qp.get('f')),secret:hk};
+ else if(saved&&saved.code&&saved.f&&saved.k)gState.vorabReq={code:saved.code,fig:saved.f,secret:saved.k};
+ const q=qp.get('raum');
+ if(saved&&saved.code&&(!q||q.toUpperCase()===saved.code))code=saved.code;else if(q)code=q.toUpperCase();
+ if(code)await fbGuestJoin(code);else guestDraw()}
+async function fbGuestJoin(code){
+ code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ for(const u of gUnsub)try{u()}catch(e){}gUnsub=[];
+ try{
+  fbApi=await Net.init();const meta=await fbApi.get(fbP(code)+'/meta');
+  if(!meta){gState.err='Diesen Raum gibt es nicht. Prüfe den Code.';gState.code='';guestDraw();return}
+  const kk='mordsdinner-fbkeys-'+code;let keys=null;try{keys=JSON.parse(localStorage.getItem(kk)||'null')}catch(e){}
+  if(!keys){keys=await Net.genKeys();try{localStorage.setItem(kk,JSON.stringify(keys))}catch(e){}}
+  Object.assign(gState,{code,hostPub:meta.hostPub,keys,uid:fbApi.uid,err:''});
+  const vr=gState.vorabReq;
+  if(vr&&vr.code===code){try{
+   const vd=await fbApi.get(fbP(code)+'/vorab/'+vr.fig);
+   if(vd){gState.vorab=await lrOpen(await lrKey(vr.secret,lrUn(vd.salt)),vd.part);gState.fidPre=vr.fig;gState.parts={0:gState.vorab};gState.bad=false;
+    try{localStorage.setItem('mordsdinner-fbgast',JSON.stringify({code,f:vr.fig,k:vr.secret}))}catch(e){}}
+  }catch(e){gState.bad=true;gState.fidPre=vr.fig}}
+  gUnsub.push(fbApi.listen(fbP(code)+'/public',v=>{gState.pub=v;guestDraw()}));
+  gUnsub.push(fbApi.listen(fbP(code)+'/claims',v=>{gState.claims=v||{};const mine=Object.keys(gState.claims).find(k=>gState.claims[k]===gState.uid);if(mine&&!gState.fid)fbGuestPick(mine,true);else guestDraw()}));
+  gUnsub.push(fbApi.listen(fbP(code)+'/cards/'+fbApi.uid,async v=>{
+   if(!v||!v.parts){gState.parts=gState.vorab?{0:gState.vorab}:{};guestDraw();return}
+   try{const key=await Net.shared(gState.keys.priv,gState.hostPub),parts={};for(const [r,b] of Object.entries(v.parts))parts[r]=await Net.open(key,b);if(!parts[0]&&gState.vorab)parts[0]=gState.vorab;gState.parts=parts;gState.bad=false}catch(e){gState.bad=true}
+   guestDraw()}));
+  if(!gState.vorabReq){try{localStorage.setItem('mordsdinner-fbgast',JSON.stringify({code}))}catch(e){}}
+  guestDraw()
+ }catch(e){gState.err='Keine Verbindung: '+(e.message||e);guestDraw()}}
+async function fbGuestPick(figId,rejoin){
+ try{
+  if(!rejoin)await fbApi.set(fbP(gState.code)+'/claims/'+figId,fbApi.uid);
+  await fbApi.set(fbP(gState.code)+'/players/'+fbApi.uid,{fig:figId,pub:gState.keys.pub,joined:Date.now()});
+  gState.fid=figId;gState.err='';
+  try{const sv=JSON.parse(localStorage.getItem('mordsdinner-fbvote-'+gState.code)||'null');if(sv&&sv.fig===figId)gState.myVote=sv}catch(e){}
+ }catch(e){gState.err='Diese Figur ist leider schon vergeben.'}
+ guestDraw()}
+async function fbGuestVote(target){
+ const pub=gState.pub||{};
+ try{
+  const key=await Net.shared(gState.keys.priv,gState.hostPub);
+  await fbApi.set(fbP(gState.code)+'/inbox/'+fbApi.uid+'/vote',await Net.seal(key,{target,epoch:pub.epoch||0}));
+  gState.myVote={fig:gState.fid,target,epoch:pub.epoch||0};try{localStorage.setItem('mordsdinner-fbvote-'+gState.code,JSON.stringify(gState.myVote))}catch(e){}
+  gState.err=''}catch(e){gState.err='Stimme konnte nicht gesendet werden.'}
+ guestDraw()}
+async function fbGuestLeave(){
+ try{if(gState.fid){await fbApi.remove(fbP(gState.code)+'/players/'+fbApi.uid);await fbApi.remove(fbP(gState.code)+'/cards/'+fbApi.uid);await fbApi.remove(fbP(gState.code)+'/claims/'+gState.fid)}}catch(e){}
+ try{localStorage.removeItem('mordsdinner-fbgast');localStorage.removeItem('mordsdinner-fbvote-'+gState.code)}catch(e){}
+ for(const u of gUnsub)try{u()}catch(e){}gUnsub=[];fbGuestStart.skip=true;gState={pub:null,parts:{},err:'',show:false,fb:true,claims:{}};guestDraw()}
+
+/* ---------- Gast-Ansicht ---------- */
+let gUnsub=[],gState={pub:null,fig:null,heft:null,err:'',show:false},gKey=null;
+function guestStart(){
+ if(FBM()){fbGuestStart();return}
+ for(const u of gUnsub)try{u()}catch(e){}gUnsub=[];
+ let saved='';try{saved=localStorage.getItem('mordsdinner-gast')||''}catch(e){}
+ gState={pub:null,fig:null,parts:{},err:'',show:false};gKey=null;
+ if(saved)guestJoin(saved);else guestDraw()}
+$('#btnGuest').onclick=()=>show('guest');
+$('#btnGuestBack').onclick=()=>{for(const u of gUnsub)try{u()}catch(e){}gUnsub=[];show('setup')};
+async function guestJoin(raw){
+ const m=String(raw).toUpperCase().replace(/[^A-Z0-9]/g,'-').split('-').filter(Boolean);
+ if(!DB){gState.err=window.claude?'Bitte melde dich bei claude.ai an, dann geht es hier weiter.':'Die Gast-Ansicht läuft nur auf claude.ai.';guestDraw();return}
+ const code=m[0],nr=m[1],secret=m[2];
+ if(!code||!/^\d+$/.test(nr||'')||!secret){gState.err='Der Code sieht so aus: KXPM-2-H7Q2VN';guestDraw();return}
+ const fid='c'+(+nr);gState.err='';gState.code=code;gState.fid=fid;gState.secret=secret;
+ try{localStorage.setItem('mordsdinner-gast',[code,nr,secret].join('-'))}catch(e){}
+ for(const u of gUnsub)try{u()}catch(e){}
+ gUnsub=[
+  DB.doc('rooms/'+code).onSnapshot(d=>{gState.pub=d.exists?d.data():null;gState.err=d.exists?'':'Diesen Raum gibt es nicht (mehr). Frag die Spielleitung.';guestDraw()},e=>{gState.err='Keine Verbindung zum Raum.';guestDraw()}),
+  DB.doc('rooms/'+code+'/figs/'+fid).onSnapshot(async d=>{
+   if(!d.exists){gState.parts={};guestDraw();return}
+   const v=d.data();
+   try{
+    if(!gKey||gKey.salt!==v.salt)gKey={salt:v.salt,key:await lrKey(secret,lrUn(v.salt))};
+    const parts={};for(const [r,p] of Object.entries(v.parts||{}))parts[r]=await lrOpen(gKey.key,p);
+    gState.parts=parts;gState.bad=false
+   }catch(e){gState.bad=true}
+   guestDraw()},e=>{gState.err='Keine Verbindung zum Raum.';guestDraw()})];
+ guestDraw()}
+function guestBooklet(){
+ const P=gState.parts,p0=P[0];if(!p0)return '<p class="muted">Dein Heft ist noch nicht freigegeben.</p>';
+ const b=p0.heft||{};
+ let h=`<p>${esc(b.einleitung)}</p><dl class="kv"><dt>So bist du</dt><dd>${esc(b.persoenlichkeit)}</dd><dt>Kostüm</dt><dd>${esc(b.kostuem)}</dd><dt>Dein Alibi</dt><dd>${esc(p0.alibi)}</dd></dl>`;
+ if(b.beziehungen?.length)h+=`<h3 style="margin-top:16px">Die anderen</h3><dl class="kv">${b.beziehungen.map(x=>`<dt>${esc(x.zu)}</dt><dd>${esc(x.text)}</dd>`).join('')}</dl>`;
+ if(b.was_du_weisst?.length)h+=`<h3 style="margin-top:16px">Was du weißt</h3><ul class="clean">${b.was_du_weisst.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+ h+=`<h3 style="margin-top:16px">Dein Geheimnis</h3><p>${esc(b.geheimnis)}</p>`;
+ if(b.taeter_info)h+=`<div class="card" style="border-color:var(--bad)"><span class="stamp">Streng geheim</span><p style="margin-top:10px">${esc(b.taeter_info)}</p></div>`;
+ h+=auftragHTML(b,'app');
+ if(b.saetze?.length)h+=`<p class="muted"><i>${b.saetze.map(esc).join(' · ')}</i></p>`;
+ for(const r of Object.keys(P).filter(k=>k!=='0').sort()){const R=P[r].heft;if(!R)continue;
+  h+=`<div class="card" style="margin-top:14px"><h3>Runde ${esc(R.runde)}</h3><dl class="kv"><dt>Dein Ziel</dt><dd>${esc(R.ziel)}</dd><dt>Erzähle</dt><dd>${esc(R.erzaehle)}</dd><dt>Verschweige noch</dt><dd>${esc(R.verschweige)}</dd></dl>${R.fragen?.length?`<p><b>Frag nach:</b></p><ul class="clean">${R.fragen.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>`}
+ return h}
+const gClue=h=>`<div class="clue"><span class="tag">${esc(h.art||'Hinweis')} · Runde ${esc(h.runde)}</span><h4>${esc(h.titel)}</h4><p>${esc(h.text)}</p></div>`;
+function guestDraw(){
+ const v=$('#guestView'),st=gState,pub=st.pub;
+ if(st.fb&&st.fidPre&&!st.fid&&pub){
+  const f0=(pub.figuren||[]).find(x=>x.id===st.fidPre)||{};
+  v.innerHTML=`<p class="muted small" style="margin:0">Raum ${esc(st.code)} · Vorab-Ansicht</p><h2>${esc(pub.titel)}</h2><p class="big" style="white-space:normal"><b>${esc(f0.name)}</b><br><span class="muted small" style="font-family:inherit">${esc(f0.rolle)}</span></p>
+  ${st.bad?'<div class="card"><p role="alert">Dieser Link passt nicht. Frag die Spielleitung nach dem persönlichen Link.</p></div>':`<div class="card"><h3>Dein Heft</h3>${st.show?`<button id="gtoggle">Verbergen</button><div style="margin-top:12px">${guestBooklet()}</div>`:`<p class="muted">Lies dein Heft in Ruhe und plane dein Kostüm. Nur für deine Augen.</p><button class="primary" id="gtoggle">Heft anzeigen</button>`}</div>
+  <div class="card"><h3>Am Abend</h3><p class="muted">Wenn das Spiel läuft, tippst du hier auf den Knopf und bekommst deine Hinweise live auf dieses Handy.</p><button data-fbpick="${esc(st.fidPre)}" class="primary">Am Abend mitspielen</button>${st.err?`<p role="alert">${esc(st.err)}</p>`:''}</div>`}`;
+  const t0=$('#gtoggle');if(t0)t0.onclick=()=>{st.show=!st.show;guestDraw()};
+  v.querySelectorAll('[data-fbpick]').forEach(b=>b.onclick=()=>fbGuestPick(b.dataset.fbpick));return}
+ if(st.fb&&(!pub||!st.fid)){
+  if(!st.code||!pub){
+   v.innerHTML=`<h2>Ich bin Gast</h2><div class="card"><p>Gib den Raumcode ein, den du von der Spielleitung bekommen hast.</p><label class="f" for="gcode">Raumcode</label><input id="gcode" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="K7QM2" value="${esc(st.code||'')}"><div class="row" style="margin-top:12px"><button class="primary" id="gjoin">Beitreten</button></div>${st.err?`<p role="alert">${esc(st.err)}</p>`:''}</div>`;
+   const j=$('#gjoin');if(j)j.onclick=()=>fbGuestJoin($('#gcode').value);return}
+  const cl=st.claims||{};
+  v.innerHTML=`<h2>${esc(pub.titel)}</h2><div class="card"><h3>Wer bist du?</h3><p class="muted">Wähle nur deine eigene Figur. Danach siehst du nur dein Heft.</p><div class="names">${(pub.figuren||[]).map(f=>`<button data-fbpick="${esc(f.id)}" ${cl[f.id]?'disabled':''}><b>${esc(f.spieler||f.name)}</b><span class="muted small">${esc(f.name)}, ${esc(f.rolle)}${cl[f.id]?' · schon vergeben':''}</span></button>`).join('')}</div>${st.err?`<p role="alert">${esc(st.err)}</p>`:''}</div>`;
+  v.querySelectorAll('[data-fbpick]').forEach(b=>b.onclick=()=>fbGuestPick(b.dataset.fbpick));return}
+ if(!pub||!st.fid){
+  v.innerHTML=`<h2>Ich bin Gast</h2><div class="card"><p>Gib den persönlichen Code ein, den du von der Spielleitung bekommen hast.</p><label class="f" for="gcode">Code</label><input id="gcode" autocomplete="off" autocapitalize="characters" placeholder="KXPM-2-H7Q2VN" value="${esc(st.code?[st.code,String(+String(st.fid||'c').slice(1)||''),st.secret].join('-'):'')}"><div class="row" style="margin-top:12px"><button class="primary" id="gjoin">Beitreten</button></div>${st.err?`<p role="alert">${esc(st.err)}</p>`:''}</div>`;
+  const j=$('#gjoin');if(j)j.onclick=()=>guestJoin($('#gcode').value);return}
+ const f=(pub.figuren||[]).find(x=>x.id===st.fid)||{};
+ const PH=['Vorbereitung','Begrüßung','Runde 1','Runde 2','Runde 3','Abstimmung','Auflösung'];
+ let h=`<p class="muted small" style="margin:0">Raum ${esc(st.code)} · ${esc(PH[pub.phase]||'')}</p><h2>${esc(pub.titel)}</h2><p class="big" style="white-space:normal"><b>${esc(f.name)}</b><br><span class="muted small" style="font-family:inherit">${esc(f.rolle)}</span></p>`;
+ if(st.bad)h+=`<div class="card"><p role="alert">Dein Code passt nicht zu diesem Heft. Prüfe ihn auf Tippfehler.</p><button id="gleave">Anderen Code eingeben</button></div>`;
+ if(pub.opfer)h+=`<div class="card"><h3>Der Fall</h3><dl class="kv"><dt>Opfer</dt><dd>${esc(pub.opfer.name)}${pub.opfer.beschreibung?' – '+esc(pub.opfer.beschreibung):''}</dd><dt>Todesursache</dt><dd>${esc(pub.opfer.todesursache)}</dd><dt>Gefunden</dt><dd>${esc(pub.opfer.fundort)}, ${esc(pub.opfer.fundzeit)}</dd></dl></div>`;
+ if(pub.phase===5){
+  if(st.fb){const mv=st.myVote&&st.myVote.epoch===(pub.epoch||0)?st.myVote.target:null;
+   h+=`<div class="card"><h3>Abstimmung</h3><p>Wer ist der Täter? Deine Stimme ist geheim.${mv?` <b>Gewählt: ${esc(((pub.figuren||[]).find(x=>x.id===mv)||{}).name)}.</b> Du kannst noch ändern.`:''}</p><div class="names">${(pub.figuren||[]).filter(x=>x.id!==st.fid).map(x=>`<button data-fbvote="${esc(x.id)}" ${mv===x.id?'class="primary"':''}><b>${esc(x.name)}</b><span class="small">${esc(x.spieler)}</span></button>`).join('')}</div>${st.err?`<p role="alert">${esc(st.err)}</p>`:''}</div>`}
+  else h+=`<div class="card"><h3>Abstimmung</h3><p>Wer ist der Täter? Gib deine Stimme geheim bei der Spielleitung ab.</p></div>`}
+ if(pub.revealed&&pub.aufloesung){const A=pub.aufloesung,t=(pub.figuren||[]).find(x=>x.id===A.taeter)||{};h+=`<div class="card"><h3>Auflösung</h3><p><span class="stamp">Täter: ${esc(t.name)}${t.spieler?' ('+esc(t.spieler)+')':''}</span></p>${A.text?`<div class="read">${esc(A.text)}</div>`:''}<p>Richtig lagen: ${esc((A.richtig||[]).join(', ')||'niemand')}</p></div>`}
+ else if(pub.phase===6)h+=`<div class="card"><h3>Auflösung</h3><p>Gleich wird der Täter enthüllt. Wartet auf die Spielleitung.</p></div>`;
+ if((pub.hinweise||[]).length)h+=`<div class="card"><h3>Hinweise der Spielleitung</h3><div class="clues">${pub.hinweise.map(gClue).join('')}</div></div>`;
+ const own=Object.keys(st.parts||{}).filter(k=>k!=='0').sort().flatMap(k=>st.parts[k].eigene||[]);
+ if(own.length)h+=`<div class="card"><h3>Dein Hinweis</h3><p class="muted small">Bring ihn ein, wenn die Spielleitung es ansagt.</p><div class="clues">${own.map(gClue).join('')}</div></div>`;
+ h+=`<div class="card"><h3>Dein Heft</h3>${st.show?`<button id="gtoggle">Verbergen</button><div style="margin-top:12px">${guestBooklet()}</div>`:`<p class="muted">Nur für deine Augen. Zeig das Handy niemandem.</p><button class="primary" id="gtoggle">Heft anzeigen</button>`}</div><p><button class="ghost small" id="gleave">Raum verlassen</button></p>`;
+ v.innerHTML=h;
+ const t=$('#gtoggle');if(t)t.onclick=()=>{st.show=!st.show;guestDraw()};
+ v.querySelectorAll('[data-fbvote]').forEach(b=>b.onclick=()=>fbGuestVote(b.dataset.fbvote));
+ const l=$('#gleave');if(l)l.onclick=()=>{if(st.fb){fbGuestLeave();return}try{localStorage.removeItem('mordsdinner-gast')}catch(e){}guestStart()}}
+
+
+(()=>{const st=document.createElement('style');st.textContent=PROP_CSS+MENU_CSS+INV_CSS+'.mpv .menu{max-width:none}.mpv .two{display:grid;gap:12px}';document.head.append(st)})();
+async function genPaket(){
+ const g=G(),c=g.cfgFull;if(!sample||!c)return;
+ if(!ctrl||ctrl.signal.aborted)ctrl=new AbortController();
+ S.paketBusy=true;S.paketErr='';render();
+ try{const [pa,pb]=await Promise.all([ask(paketAPrompt(g,c),'default','Material A'),ask(paketBPrompt(g,c),'default','Material B')]);g.paket=buildPaket(g,pa,pb)}
+ catch(e){S.paketErr='Das hat nicht geklappt: '+((e&&e.message)||e)}
+ S.paketBusy=false;save();render()}
+function paketRound(g,r){
+ const P=g.paket;if(!P)return '';
+ const ak=(P.auftraege||[]).filter(x=>+x.runde===r),rq=P.requisiten.filter(x=>+(clueBy(x.hinweis)||{}).runde===r),ra=P.raetsel.filter(x=>+x.runde===r),au=P.aufgaben.filter(x=>+x.runde===r);
+ if(!rq.length&&!ra.length&&!au.length&&!ak.length)return '';
+ return `<h3 style="margin-top:18px">Material für diese Runde</h3><ul class="clean">${rq.map(x=>`<li><b>Requisit:</b> ${esc(x.ueberschrift)} (${esc(REQ_TYPEN[x.typ])}), gehört zu „${esc((clueBy(x.hinweis)||{}).titel)}“</li>`).join('')}${ra.map(x=>`<li><b>Rätsel:</b> ${esc(x.titel)}${x.schaltet_frei?`, schaltet „${esc((clueBy(x.schaltet_frei)||{}).titel)}“ frei. Kommen die Gäste nicht weiter, gib den Hinweis nach den Tipps trotzdem.`:'.'}</li>`).join('')}${ak.map(x=>{const f=fig(x.figur)||{};return `<li><b>Geheimauftrag:</b> ${esc(f.name)} (${esc(pname(f))}) bei „${esc((clueBy(x.bei_hinweis)||{}).titel)}“. Beobachte, ob jemand sie ertappt.</li>`}).join('')}${au.map(x=>`<li><b>Aufgabe:</b> ${esc(x.titel)} (ca. ${esc(x.dauer_min)} Min.)</li>`).join('')}</ul>`}
+function vMaterial(g){
+ const P=g.paket;
+ if(!P)return `<div class="card"><h3>Material-Paket</h3><p class="muted">Menükarte, Einladung, Tischkarten, Requisiten zum Ausdrucken (Briefe, Quittungen, Zettel …) und Rätsel, alles im Stil deines Falls.</p>${S.paketBusy?'<p>Wird erstellt …</p>':(g.cfgFull&&sample?'<button class="primary" data-genpaket="1">Material erzeugen</button>':'<p class="muted small">Zum Erzeugen braucht es die KI-Ansicht.</p>')}${S.paketErr?`<p role="alert">${esc(S.paketErr)}</p>`:''}</div>`;
+ const w=`style="${stilCSS(P)}"`,S0=STILE[P.stil]||STILE.viktorianisch;
+ return `<div class="card"><h3>Material-Paket</h3><p class="muted">Stil: ${esc(S0.n)}${P.motto?' · „'+esc(P.motto)+'“':''}</p><div class="row">${downloads?'<button class="primary" data-dl="material">Material zum Drucken laden</button>':''}<button data-genpaket="1" ${sample&&!S.paketBusy?'':'disabled'}>Neu gestalten</button></div>${S.paketBusy?'<p>Wird erstellt …</p>':''}${S.paketErr?`<p role="alert">${esc(S.paketErr)}</p>`:''}<p class="muted small">Die Druckdatei enthält Einladung, Menükarten, Tischkarten, Requisiten, Rätsel- und Aufgabenkarten, dazu Bastel-Tipps und Lösungen nur für dich.</p></div>
+ <div class="card"><h3>Einladung</h3><p class="muted small">Trag Termin und Ort ein, die Einladung füllt sich von selbst.</p><div class="row" style="gap:10px;flex-wrap:wrap"><label class="small">Datum<br><input type="date" data-termin="datum" value="${esc((g.termin||{}).datum||'')}"></label><label class="small">Uhrzeit<br><input type="time" data-termin="zeit" value="${esc((g.termin||{}).zeit||'')}"></label><label class="small" style="flex:1;min-width:160px">Ort<br><input type="text" data-termin="ort" placeholder="z. B. Bei uns, Musterstraße 1" value="${esc((g.termin||{}).ort||'')}"></label></div><div class="mpv" ${w} style="margin:14px 0">${invHTML(g,P)}</div><button data-copyinv="1">Einladung kopieren</button></div>
+ <div class="card mpv" ${w}><h3>Menükarte</h3>${menuHTML(P)}</div>
+ <div class="card"><h3>Tischkarten</h3><p class="muted small">Ausdrucken, in der Mitte falten und aufstellen. Beide Seiten sind lesbar.</p><div class="mpv" ${w}>${g.figuren.map(f=>tischHTML(g,P,f)).join('')}</div></div>
+ ${(P.auftraege||[]).length?`<div class="card"><h3>Geheimaufträge</h3><p class="muted small">Steht auch im jeweiligen Rollenheft. Wer erwischt wird, muss sich herausreden.</p><ul class="clean">${P.auftraege.map(a=>{const f=g.figuren.find(x=>x.id===a.figur)||{};return `<li><b>${esc(f.name)}</b> (${esc(pname(f)||'Gast')}), bei „${esc((clueBy(a.bei_hinweis)||{}).titel)}“: ${esc(a.auftrag)} <span class="muted small">Ausrede: ${esc(a.ausrede)}</span></li>`}).join('')}</ul></div>`:''}
+ ${P.requisiten.length?`<h3 style="margin-top:20px">Requisiten</h3><p class="muted small">So sehen sie gedruckt aus. Jedes gehört zu einem Hinweis und enthält dieselben Fakten.</p>${P.requisiten.map(r=>`<p class="muted small" style="margin:10px 0 0">Zu Hinweis „${esc((clueBy(r.hinweis)||{}).titel)}“ (Runde ${esc((clueBy(r.hinweis)||{}).runde)})</p>${reqHTML(r)}<p class="muted small">Basteln: ${esc(r.bastel)}</p>`).join('')}`:''}
+ ${P.raetsel.length?`<h3 style="margin-top:20px">Rätsel</h3>${P.raetsel.map(r=>`${raetselHTML(r,false)}<details><summary>Lösung und Tipps (Spoiler)</summary>${raetselHTML(r,true)}</details>`).join('')}`:''}
+ ${P.aufgaben.length?`<div class="card"><h3>Aufgaben bei Tisch</h3><ul class="clean">${P.aufgaben.map(a=>`<li><b>Runde ${esc(a.runde)}: ${esc(a.titel)}</b> (ca. ${esc(a.dauer_min)} Min.): ${esc(a.anleitung)}</li>`).join('')}</ul></div>`:''}
+ ${P.einkauf.length?`<div class="card"><h3>Einkaufs- und Bastelliste</h3><ul class="clean">${P.einkauf.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}`}
+function vSpieler(g){
+ const r=visRound();
+ return `<div class="card"><h3>Wer liest seine Rolle?</h3><p class="muted">Gib das Handy der Person, die dran ist. Sie sieht nur ihr eigenes Heft${r?` bis einschließlich Runde ${r}`:''}.</p>
+ <div class="names">${g.figuren.map(f=>`<button data-role="${esc(f.id)}"><b>${esc(pname(f)||f.name)}</b><span class="muted small">${esc(f.name)}</span></button>`).join('')}</div></div>`;
+}
+function bookletHTML(f,upto){
+ const g=G(),b=(g.hefte||{})[f.id]||{};
+ let h=`<p class="muted small">Gespielt von ${esc(pname(f))}</p><h2>${esc(f.name)}</h2><p><b>${esc(f.rolle)}</b></p><p>${esc(b.einleitung)}</p>
+ <dl class="kv"><dt>So bist du</dt><dd>${esc(b.persoenlichkeit)}</dd><dt>Kostüm</dt><dd>${esc(b.kostuem)}</dd><dt>Dein Alibi</dt><dd>${esc(f.alibi_behauptet)}</dd></dl>
+ ${b.beziehungen?.length?`<h3 style="margin-top:18px">Die anderen</h3><dl class="kv">${b.beziehungen.map(x=>`<dt>${esc(x.zu)}</dt><dd>${esc(x.text)}</dd>`).join('')}</dl>`:''}
+ ${b.was_du_weisst?.length?`<h3 style="margin-top:18px">Was du weißt</h3><ul class="clean">${b.was_du_weisst.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ <h3 style="margin-top:18px">Dein Geheimnis</h3><p>${esc(b.geheimnis)}</p>
+ ${b.taeter_info?`<div class="card" style="border-color:var(--bad)"><span class="stamp">Streng geheim</span><p style="margin-top:10px">${esc(b.taeter_info)}</p></div>`:''}
+ ${auftragHTML(b,'app')}
+ ${b.saetze?.length?`<p class="muted"><i>${b.saetze.map(esc).join(' · ')}</i></p>`:''}`;
+ for(const R of (b.runden||[]).filter(x=>+x.runde<=upto)){
+  const own=g.hinweise.filter(x=>x.bringt_ein===f.id&&+x.runde===+R.runde);
+  h+=`<div class="card" style="margin-top:14px"><h3>Runde ${esc(R.runde)}</h3><dl class="kv"><dt>Dein Ziel</dt><dd>${esc(R.ziel)}</dd><dt>Erzähle</dt><dd>${esc(R.erzaehle)}</dd><dt>Verschweige noch</dt><dd>${esc(R.verschweige)}</dd></dl>
+  ${R.fragen?.length?`<p><b>Frag nach:</b></p><ul class="clean">${R.fragen.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+  ${own.length?`<p><b>Diesen Hinweis bringst du ein:</b></p><div class="clues">${own.map(x=>clueCard(x,false)).join('')}</div>`:''}</div>`;
+ }
+ if(upto<3)h+=`<p class="muted small" style="margin-top:12px">${upto===0?'Die Runden-Anweisungen erscheinen, sobald das Spiel beginnt.':'Weitere Runden werden freigeschaltet, sobald die Spielleitung sie startet.'}</p>`;
+ return h;
+}
+function vHinweise(g){
+ return `<div class="card"><div class="row" style="justify-content:space-between"><p class="muted" style="margin:0">Alle Hinweise des Falls. Die Bedeutung ist nur für die Spielleitung.</p><label class="row small"><input type="checkbox" id="showSecret" ${S.secret?'checked':''} style="width:22px;height:22px;accent-color:var(--claret)"> Bedeutung zeigen</label></div></div>
+ ${[1,2,3].map(r=>`<h3 style="margin-top:20px">Runde ${r}</h3><div class="clues" style="margin-top:14px">${g.hinweise.filter(h=>+h.runde===r).map(h=>clueCard(h,S.secret)).join('')}</div>`).join('')}`;
+}
+function vQual(g){
+ const q=g.qualitaet;
+ if(!q||!q.tests)return `<div class="card"><h3>Qualität</h3><p class="muted">Für diesen Fall liegt kein Prüfbericht vor.</p></div>`;
+ const need=q.spar?1:2,solved=(q.ok1?1:0)+(q.spar?0:(q.ok2?1:0)),probs=q.probleme||[];
+ const nmid=probs.filter(p=>p.schwere==='mittel').length;
+ const verdict=solved===need&&!q.early&&!probs.some(p=>p.schwere==='kritisch')?(nmid>=3?['warn','Fair lösbar, Feinschliff empfohlen']:['ok','Fair lösbar']):solved>=1?['warn','Spielbar, mit kleinen Schwächen']:['bad','Kritisch: bitte neu erstellen'];
+ return `<div class="card"><div class="row" style="gap:20px"><div class="score">${esc(q.bewertung??'?')}<span class="muted" style="font-size:22px">/10</span></div><div><span class="pill ${verdict[0]}">${verdict[1]}</span><p class="muted small" style="margin:.4em 0 0">Lektorat · ${esc(q.durchgaenge)} Prüfdurchgang/-durchgänge</p></div></div></div>
+ <div class="card"><h3>Blindtest</h3><p class="muted small">${q.spar?'Ein KI-Detektiv bekam':'Zwei KI-Detektive bekamen'} nur das, was eure Gäste am Ende wissen – ohne Lösung.</p>
+ ${q.tests.map((t,i)=>{const ok=t.taeter===g.taeter;return `<p><span class="pill ${ok?'ok':'bad'}">${ok?'gelöst':'falsch'}</span> <b>Detektiv${q.spar?'':(i?' B':' A')}</b> tippte auf ${esc(fig(t.taeter).name)} (Sicherheit ${esc(t.sicherheit)} %).</p>`}).join('')}
+ <p><span class="pill ${q.early?'warn':'ok'}">${q.early?'zu früh lösbar':'bestanden'}</span> <b>Frühlöser-Test:</b> nach Runde 1 tippte ein Detektiv auf ${esc(fig(q.frueh?.taeter).name)} mit ${esc(q.frueh?.sicherheit)} % Sicherheit.</p>
+ ${q.spar?'<p class="muted small">Sparmodus: Spannungs-Test und zweiter Detektiv wurden übersprungen.</p>':''}${q.runde2?`<p><span class="pill ${q.r2?'warn':'ok'}">${q.r2?'zu früh klar':'bestanden'}</span> <b>Spannungs-Test:</b> nach Runde 2 tippte ein Detektiv auf ${esc(fig(q.runde2.taeter).name)} mit ${esc(q.runde2.sicherheit)} % Sicherheit.</p>`:''}
+ <details><summary>Begründungen ansehen (Spoiler!)</summary>${q.tests.map((t,i)=>`<p><b>${i?'B':'A'}:</b> ${esc(t.begruendung)}</p>`).join('')}</details></div>
+ <div class="card"><h3>Offene Punkte</h3>${probs.length?`<ul class="clean">${probs.map(p=>`<li><span class="pill ${p.schwere==='kritisch'?'bad':'warn'}">${esc(p.schwere)}</span> ${esc(p.beschreibung)}</li>`).join('')}</ul><p class="muted small">Enthält Spoiler. Kleine Unschärfen kannst du als Spielleitung beim Vorlesen glätten.</p>${g.cfgFull&&sample?'<button class="primary" data-fixopen="1">Offene Punkte beheben lassen</button>':''}`:'<p>Keine. Der Fall hat alle Prüfungen bestanden.</p>'}
+ ${q.heftkorrekturen?`<p class="muted small">Rollenhefte: ${q.heftkorrekturen.length?q.heftkorrekturen.length+' Heft(e) wurden nach dem Gegenlesen neu geschrieben.':'beim Gegenlesen keine Fehler gefunden.'}</p>`:''}</div>
+ ${reviseCard(g)}`;
+}
+function reviseCard(g){
+ if(!g.cfgFull)return '';
+ return `<div class="card"><h3>Fall nachbessern</h3><p class="muted">Sag der KI, was dir nicht gefällt. Sie überarbeitet den Fall, prüft ihn erneut komplett und schreibt alle Hefte neu.</p>
+ <textarea id="wish" placeholder="z. B. „Runde 2 ist zu langweilig“, „Felix soll lustiger sein“, „der Täter ist zu offensichtlich“"></textarea>
+ <div class="row" style="margin-top:10px"><button class="primary" data-revise="1" ${sample?'':'disabled'}>Überarbeiten lassen</button>${sample?'':'<span class="muted small">Nur auf claude.ai verfügbar.</span>'}</div></div>`;
+}
+function vExport(g){
+ return roomCard(g)+`<div class="card"><h3>Druckversion</h3><p>Ein komplettes Paket zum Ausdrucken: Spielleiter-Heft, ein Heft pro Gast, Hinweiskarten zum Ausschneiden und die versiegelte Lösung. Öffne die Datei im Browser und drucke sie oder speichere sie als PDF.</p>
+ ${downloads?'<button class="primary" data-dl="print">Druckversion herunterladen</button>':'<p class="muted small">Downloads sind in dieser Ansicht nicht verfügbar. Öffne die App direkt auf claude.ai.</p>'}</div>
+ <div class="card"><h3>Rollen verschicken</h3><p class="muted">Kopiert den Rollentext (Grundrolle, ohne Runden-Anweisungen) zum Einfügen in WhatsApp oder eine E-Mail.</p>
+ <div class="names">${g.figuren.map(f=>`<button data-copyrole="${esc(f.id)}"><b>${esc(pname(f)||f.name)}</b><span class="muted small">Rolle kopieren</span></button>`).join('')}</div>
+ ${downloads?`<h3 style="margin-top:20px">Jeder auf dem eigenen Handy</h3><p class="muted">Lade für jeden Gast eine eigene Datei herunter und schick sie per WhatsApp oder E-Mail. Sie öffnet sich in jedem Browser, ohne App und ohne Konto. Die Runden darin sind zugeklappt und werden erst geöffnet, wenn du es ansagst.</p>
+ <div class="names">${g.figuren.map(f=>`<button data-dlrole="${esc(f.id)}"><b>${esc(pname(f)||f.name)}</b><span class="muted small">Rollendatei laden</span></button>`).join('')}</div>`:''}
+ ${g.leitung?.einladung?`<p style="margin-top:14px"><button data-copy="einladung">Einladungstext kopieren</button></p>`:''}<p id="copyMsg" class="muted small" role="status"></p><textarea id="copyBox" class="hide" readonly></textarea></div>
+ <div class="card"><h3>Fall sichern</h3><p class="muted">Speichert den Fall als Datei, damit du ihn später wieder laden oder an eine andere Spielleitung geben kannst.</p>${downloads?'<button data-dl="json">Fall als Datei speichern</button>':''}</div>`;
+}
+
+/* ---------- Overlays & Aktionen ---------- */
+function overlay(html){$('#ovInner').innerHTML=html;$('#ov').classList.remove('hide');$('#ov').scrollTop=0;const b=$('#ovInner button');if(b)b.focus()}
+function closeOv(){$('#ov').classList.add('hide');$('#ovInner').innerHTML=''}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#ov').classList.contains('hide'))closeOv()});
+$('#ov').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.close)closeOv();
+ if(b.dataset.open){overlay(`<div class="row" style="justify-content:flex-end"><button data-close="1" class="primary">Fertig – verbergen</button></div>${bookletHTML(fig(b.dataset.open),visRound())}<div class="row" style="margin-top:16px"><button data-close="1" class="primary">Fertig – verbergen</button></div>`)}
+ if(b.dataset.votefor){S.votes[b.dataset.voter2]=b.dataset.votefor;save();roomSync({vote:{voter:b.dataset.voter2,target:b.dataset.votefor}});overlay(`<p class="big">Danke! Deine Stimme ist gespeichert.</p><p>Gib das Handy weiter.</p><button data-close="1" class="primary">Schließen</button>`);render()}
+ if(b.dataset.big)bigClue(b.dataset.big);
+});
+function bigClue(id){const h=clueBy(id);overlay(`<p><span class="pill">${esc(h.art||'Hinweis')}</span></p><h2>${esc(h.titel)}</h2><p class="big">${esc(h.text)}</p><button data-close="1" class="primary">Schließen</button>`)}
+$('#view').addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.termin;if(!k)return;const g=G();g.termin=Object.assign({},g.termin,{[k]:e.target.value});save();render()});
+$('#view').addEventListener('click',async e=>{
+ const b=e.target.closest('button');
+ if(e.target.id==='showSecret'){S.secret=e.target.checked;save();render();return}
+ if(!b)return;const d=b.dataset,g=G();
+ if(d.phase!==undefined){S.phase=+d.phase;if(S.phase<6)S.revealed=false;save();render();window.scrollTo(0,0);roomSync();lrPublish();fbPublish();return}
+ if(d.roomopen){roomOpen();return}
+ if(d.genpaket){genPaket();return}
+ if(d.copyinv){const P=g.paket;copyText([P.einladung.ueberschrift||g.titel,'',P.einladung.text,'',fmtTermin(g).zeile,P.einladung.kostuem].filter(x=>x!==undefined).join('\n'),'Einladung kopiert.');return}
+ if(d.lropen){lrOpenRoom();return}
+ if(d.fbopen){fbOpenRoom();return}
+ if(d.fbclose){fbCloseRoom();return}
+ if(d.fbfree){fbFree(d.fbfree).then(render);return}
+ if(d.fbvorab){const f=fig(d.fbvorab),L=S.fb;if(!L||!L.secrets){flash('Dieser Raum hat noch keine Vorab-Links. Schließe ihn und eröffne einen neuen.');return}
+  const link=location.origin+location.pathname+'?raum='+L.code+'&f='+(+String(f.id).slice(1))+'#k='+L.secrets[f.id];
+  const txt=`Hallo ${pname(f)||''}! Du bist beim Krimidinner ${f.name}.\nDein persönlicher Link (nur für dich, nicht weiterschicken):\n${link}\nDarin findest du schon jetzt deine Rolle, damit du dich vorbereiten kannst. Am Abend tippst du dort auf „Am Abend mitspielen“.`;
+  try{await navigator.clipboard.writeText(txt);flash('Vorab-Link für '+(pname(f)||f.name)+' kopiert.')}catch(x){flash(link)}return}
+ if(d.fbcopy){const l=location.origin+location.pathname+'?raum='+S.fb.code;try{await navigator.clipboard.writeText('Krimidinner: öffne '+l+' (oder gib den Code '+S.fb.code+' ein), wähle deine Figur und gib das Handy niemandem.');flash('Link kopiert.')}catch(x){flash(l)}return}
+ if(d.lrclose){lrCloseRoom();return}
+ if(d.lrsync){S.lrErr='';lrPublish(true);flash('Neu veröffentlicht.');return}
+ if(d.lrcopy){const f=fig(d.lrcopy);const txt=`Hallo ${pname(f)||''}! Du bist beim Krimidinner ${f.name}.\n1. Öffne ${LR_LINK} (mit claude.ai angemeldet)\n2. Tippe auf „Ich bin Gast“\n3. Gib deinen Code ein: ${lrCode(f)}\nDeine Rolle siehst nur du. Verrate den Code niemandem.`;try{await navigator.clipboard.writeText(txt);flash('Nachricht für '+(pname(f)||f.name)+' kopiert.')}catch(x){const box=$('#copyBox');if(box){box.value=txt;box.classList.remove('hide');box.select()}else flash(txt)}return}
+ if(d.roomcopy){try{await navigator.clipboard.writeText(roomUrl());flash('Link kopiert.')}catch(x){flash('Kopieren geht hier nicht. Link: '+roomUrl())}return}
+ if(d.roomclose){if(S.room){roomSync({close:true});S.room=null;S.roomState=null;save();render()}return}
+ if(d.roomfree){roomSync({release:d.roomfree}).then(render);return}
+ if(d.big){bigClue(d.big);return}
+ if(d.role){const f=fig(d.role);overlay(`<p class="muted">Nur für die Augen von</p><p class="big">${esc(pname(f)||f.name)}</p><div class="row"><button class="primary" data-open="${esc(f.id)}">Ich bin es – Rolle anzeigen</button><button data-close="1">Abbrechen</button></div>`);return}
+ if(d.voter){const v=fig(d.voter);overlay(`<p class="muted">Geheime Stimme von</p><p class="big">${esc(pname(v)||v.name)}</p><p>Wer ist der Täter?</p><div class="names">${g.figuren.filter(f=>f.id!==v.id).map(f=>`<button data-votefor="${esc(f.id)}" data-voter2="${esc(v.id)}"><b>${esc(f.name)}</b><span class="muted small">${esc(pname(f))}</span></button>`).join('')}</div><p><button data-close="1">Abbrechen</button></p>`);return}
+ if(d.resetvotes){S.votes={};save();render();roomSync({resetVotes:true});lrPublish();fbResetVotes();return}
+ if(d.reveal){S.revealed=true;save();render();roomSync();lrPublish();fbPublish();return}
+ if(d.fixopen){generate(g,'Behebe diese Schwächen aus der letzten Prüfung:\n'+(g.qualitaet.probleme||[]).map(p=>'- '+p.beschreibung).join('\n'));return}
+ if(d.revise){const w=($('#wish').value||'').trim();if(!w){$('#wish').focus();return}generate(g,w);return}
+ if(d.dlrole){const f=fig(d.dlrole);try{await downloads.save({filename:`Rolle ${(pname(f)||f.name).replace(/[^\p{L}\p{N} _.-]/gu,'')}.html`,data:playerDoc(f)});flashCopy('Rollendatei gespeichert.')}catch(x){flashCopy('Download abgebrochen oder nicht möglich.')}return}
+ if(d.copyrole){copyText(roleText(fig(d.copyrole)),`Rolle von ${pname(fig(d.copyrole))} kopiert.`);return}
+ if(d.copy==='einladung'){copyText(g.leitung.einladung,'Einladung kopiert.');return}
+ if(d.dl){try{
+   const slug=(g.titel||'krimidinner').toLowerCase().replace(/[^a-z0-9äöüß]+/g,'-').replace(/^-|-$/g,'');
+   if(d.dl==='print')await downloads.save({filename:`Mordsdinner ${slug}.html`,data:printDoc(g)});
+   else if(d.dl==='material')await downloads.save({filename:`Mordsdinner Material ${slug}.html`,data:materialDoc(g)});
+   else await downloads.save({filename:`Mordsdinner ${slug}.json`,data:JSON.stringify(g,null,1)});
+  }catch(x){flashCopy('Download abgebrochen oder nicht möglich.')}}
+});
+function flashCopy(t){const m=$('#copyMsg');if(m)m.textContent=t}
+async function copyText(t,msg){try{await navigator.clipboard.writeText(t);flashCopy(msg)}catch(e){const box=$('#copyBox');box.value=t;box.classList.remove('hide');box.style.minHeight='200px';box.focus();box.select();flashCopy('Automatisches Kopieren geht hier nicht – der Text ist markiert, kopiere ihn von Hand.')}}
+function roleText(f){const g=G(),b=(g.hefte||{})[f.id]||{};
+ return [`🕵️ ${g.titel} – deine Rolle`,``,`${f.name}, ${f.rolle}`,``,b.einleitung,``,`So bist du: ${b.persoenlichkeit}`,`Kostüm: ${b.kostuem}`,``,`Verrate niemandem mehr als nötig. Alles Weitere erfährst du am Abend.`].join('\n')}
+
+/* ---------- Rollendatei fürs eigene Handy ---------- */
+function playerDoc(f){
+ const g=G(),b=(g.hefte||{})[f.id]||{};
+ const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+ return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(f.name)} – ${esc(g.titel)}</title><style>
+:root{color-scheme:light dark}body{margin:0;font:17px/1.55 system-ui,sans-serif;background:light-dark(#f3f1ef,#120c0e);color:light-dark(#1a1214,#efe7e8)}
+header{background:#7d1730;color:#fff;padding:22px 18px}header h1{font:400 32px/1.1 Georgia,serif;margin:4px 0}main{max-width:680px;margin:0 auto;padding:16px}
+.c{background:light-dark(#fff,#1e1518);border:1px solid light-dark(#ddd5d7,#3a2b30);border-radius:14px;padding:16px;margin:0 0 14px}h2{font:400 22px Georgia,serif;margin:0 0 8px}
+details{background:light-dark(#fff,#1e1518);border:2px solid #7d1730;border-radius:14px;margin:0 0 14px}summary{padding:16px;font-weight:700;cursor:pointer;min-height:44px}details>div{padding:0 16px 16px}
+.k{background:#f2c230;color:#1a1214;border-radius:10px;padding:12px;margin-top:8px}.s{border:2px solid #a3182f;border-radius:10px;padding:12px}small{opacity:.75}</style></head><body>
+<header><small>${esc(g.titel)} · nur für ${esc(pname(f))}</small><h1>${esc(f.name)}</h1><div>${esc(f.rolle)}</div></header><main>
+<div class="c"><p>${esc(b.einleitung)}</p><p><b>So bist du:</b> ${esc(b.persoenlichkeit)}</p><p><b>Kostüm:</b> ${esc(b.kostuem)}</p><p><b>Dein Alibi:</b> ${esc(f.alibi_behauptet)}</p></div>
+${b.beziehungen?.length?`<div class="c"><h2>Die anderen</h2><ul>${b.beziehungen.map(x=>`<li><b>${esc(x.zu)}:</b> ${esc(x.text)}</li>`).join('')}</ul></div>`:''}
+${b.was_du_weisst?.length?`<div class="c"><h2>Was du weißt</h2><ul>${li(b.was_du_weisst)}</ul></div>`:''}
+<div class="c"><h2>Dein Geheimnis</h2><p>${esc(b.geheimnis)}</p>${b.taeter_info?`<div class="s"><b>Streng geheim:</b> ${esc(b.taeter_info)}</div>`:''}${b.saetze?.length?`<p><i>${b.saetze.map(esc).join(' · ')}</i></p>`:''}</div>
+${auftragHTML(b,'doc')}
+${(b.runden||[]).map(R=>{const own=g.hinweise.filter(x=>x.bringt_ein===f.id&&+x.runde===+R.runde);return `<details><summary>Runde ${esc(R.runde)} öffnen – erst, wenn die Spielleitung es sagt</summary><div><p><b>Dein Ziel:</b> ${esc(R.ziel)}</p><p><b>Erzähle:</b> ${esc(R.erzaehle)}</p><p><b>Verschweige noch:</b> ${esc(R.verschweige)}</p>${R.fragen?.length?`<p><b>Frag nach:</b></p><ul>${li(R.fragen)}</ul>`:''}${own.map(x=>`<div class="k"><b>Diesen Hinweis bringst du ein: ${esc(x.titel)}</b><br>${esc(x.text)}</div>`).join('')}</div></details>`}).join('')}
+<p><small>Erstellt mit Mordsdinner. Zeig diese Seite niemandem.</small></p></main></body></html>`;
+}
+
+/* ---------- Druckversion ---------- */
+function printDoc(g){
+ const L=g.leitung||{},pb='<div class="pb"></div>';
+ const bk=f=>{const b=(g.hefte||{})[f.id]||{};return `<section><p class="sm">Rollenheft für ${esc(pname(f))} – nur für dich!</p><h1>${esc(f.name)}</h1><p><b>${esc(f.rolle)}</b></p><p>${para(b.einleitung)}</p><p><b>So bist du:</b> ${esc(b.persoenlichkeit)}</p><p><b>Kostüm:</b> ${esc(b.kostuem)}</p><p><b>Dein Alibi:</b> ${esc(f.alibi_behauptet)}</p>
+ ${b.beziehungen?.length?`<h3>Die anderen</h3><ul>${b.beziehungen.map(x=>`<li><b>${esc(x.zu)}:</b> ${esc(x.text)}</li>`).join('')}</ul>`:''}
+ ${b.was_du_weisst?.length?`<h3>Was du weißt</h3><ul>${b.was_du_weisst.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}
+ <h3>Dein Geheimnis</h3><p>${esc(b.geheimnis)}</p>${b.taeter_info?`<div class="box"><b>STRENG GEHEIM:</b> ${esc(b.taeter_info)}</div>`:''}${auftragHTML(b,'print')}
+ ${(b.runden||[]).map(R=>{const own=g.hinweise.filter(x=>x.bringt_ein===f.id&&+x.runde===+R.runde);return `<div class="rd"><h3>Runde ${esc(R.runde)} <span class="sm">– erst lesen, wenn die Spielleitung sie ankündigt</span></h3><p><b>Ziel:</b> ${esc(R.ziel)}</p><p><b>Erzähle:</b> ${esc(R.erzaehle)}</p><p><b>Verschweige noch:</b> ${esc(R.verschweige)}</p>${R.fragen?.length?`<p><b>Frag nach:</b> ${R.fragen.map(esc).join(' · ')}</p>`:''}${own.length?`<p><b>Du bringst ein:</b> ${own.map(x=>`Hinweiskarte ${esc(x.id.replace('h',''))} „${esc(x.titel)}“`).join(', ')}</p>`:''}</div>`}).join('')}</section>`};
+ return `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${esc(g.titel)} – Mordsdinner</title><style>
+body{font:11.5pt/1.5 Georgia,serif;color:#111;max-width:180mm;margin:12mm auto;padding:0 6mm}h1{font-size:24pt;margin:0 0 4mm}h2{font-size:17pt}h3{font-size:13pt;margin:5mm 0 2mm}.sm{font-size:9.5pt;color:#555}
+.pb{page-break-after:always;break-after:page;height:0}.read{border-left:3pt solid #7d1730;padding-left:4mm;white-space:pre-line}.box{border:1.5pt solid #a3182f;padding:3mm;margin:3mm 0}.rd{border-top:1pt dashed #999;margin-top:4mm;padding-top:2mm;break-inside:avoid}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:0}.cards div{border:1pt dashed #777;padding:4mm;min-height:55mm;break-inside:avoid}.cards b{display:block;font-size:12.5pt}.cards i{font-size:9pt;color:#555}
+.cover{text-align:center;padding-top:50mm}.seal{border:3pt double #7d1730;padding:10mm;text-align:center;margin-top:40mm}@media screen{.pb{border-top:2px dashed #ccc;margin:10mm 0}}</style></head><body>
+<div class="cover"><p class="sm">Ein Krimidinner von Mordsdinner</p><h1>${esc(g.titel)}</h1><p>${esc(g.untertitel)}</p><p>${esc(g.setting?.ort)} · ${esc(g.setting?.zeit)}</p><p class="sm">Für ${g.figuren.length} Personen · erstellt am ${esc(g.erstellt||'')}</p></div>${pb}
+<section><p class="sm">Nur für die Spielleitung</p><h1>Spielleiter-Heft</h1><h3>Besetzung</h3><ul>${g.figuren.map(f=>`<li>${esc(pname(f))}: <b>${esc(f.name)}</b>, ${esc(f.rolle)}</li>`).join('')}</ul>
+${L.vorbereitung?`<h3>Vorbereitung</h3><ul>${L.vorbereitung.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${L.menue?`<h3>Menü</h3><ul>${L.menue.map(m=>`<li>${esc(m.gang)}: ${esc(m.gericht)}</li>`).join('')}</ul>`:''}
+<h3>Begrüßung (vorlesen)</h3><div class="read">${esc(L.begruessung)}</div>
+${(L.runden||[]).map(R=>`<h3>Runde ${esc(R.runde)}</h3><div class="read">${esc(R.vorlesen)}</div><p>${esc(R.anleitung)}</p><p><b>Hinweiskarten der Spielleitung:</b> ${g.hinweise.filter(x=>+x.runde===+R.runde&&x.bringt_ein==='host').map(x=>esc(x.id.replace('h',''))).join(', ')||'keine'}</p>`).join('')}
+<h3>Abstimmung</h3><p>${esc(L.abstimmung)}</p></section>${pb}
+${g.figuren.map(f=>bk(f)+pb).join('')}
+<h1>Hinweiskarten</h1><p class="sm">Ausschneiden und nach Runden sortieren.</p><div class="cards">${g.hinweise.map(h=>`<div><i>Hinweis ${esc(h.id.replace('h',''))} · Runde ${esc(h.runde)} · ${h.bringt_ein==='host'?'Spielleitung':esc(fig(h.bringt_ein).name)}</i><b>${esc(h.titel)}</b><p>${esc(h.text)}</p></div>`).join('')}</div>${pb}
+<div class="seal"><h2>Die Lösung</h2><p>Erst nach der Abstimmung umblättern!</p></div>${pb}
+<section><h1>Auflösung</h1><div class="read">${esc(L.aufloesung)}</div><h3>Täter</h3><p><b>${esc(fig(g.taeter).name)}</b> – ${esc(g.wahrheit?.motiv)}</p><h3>Tathergang</h3><p>${esc(g.wahrheit?.tathergang)}</p>
+<h3>Lösungsweg</h3><ol>${(g.loesungsweg||[]).map(s=>`<li>${esc(s.folgerung)} (${(s.hinweise||[]).map(id=>'Karte '+esc(id.replace('h',''))).join(', ')})</li>`).join('')}</ol>
+<h3>Zeitstrahl</h3><ul>${(g.zeitstrahl||[]).map(z=>`<li><b>${esc(z.zeit)}</b> ${esc(z.ereignis)}</li>`).join('')}</ul></section></body></html>`;
+}
+
+/* ---------- Beispielfall ---------- */
+const DEMO={"titel":"Tod im Weinkeller","untertitel":"Ein Krimidinner an der Mosel","beispiel":true,
+"setting":{"ort":"Weingut Bremer bei Bernkastel-Kues","zeit":"Ein Samstagabend im Oktober, heute","anlass":"Die Präsentation des neuen Jahrgangs","atmosphaere":"Kerzen, Fässer, ein Gewitter zieht über die Weinberge"},
+"opfer":{"name":"Konrad Bremer","beschreibung":"Weingutsbesitzer, 64, charmant nach außen, gnadenlos im Geschäft","todesursache":"Vergiftung mit einem Pflanzenschutzmittel","fundort":"Im Weinkeller, neben dem Probiertisch","fundzeit":"21:40 Uhr"},
+"figuren":[
+{"id":"c1","name":"Helene Bremer","rolle":"Ehefrau des Opfers","beziehung_zum_opfer":"seit 30 Jahren verheiratet","oeffentlich":"Gastgeberin, beliebt im Ort","motiv":"Sie erbt das Weingut.","geheimnis":"Sie hat heimlich hohe Schulden im Spielcasino Trier.","alibi_behauptet":"Ab 21:20 im Salon am Telefon","alibi_wahrheit":"Ab 21:20 im Salon, telefonierte 18 Minuten mit ihrer Schwester","ist_taeter":false},
+{"id":"c2","name":"Jonas Weidig","rolle":"Kellermeister","beziehung_zum_opfer":"seit 12 Jahren angestellt","oeffentlich":"Gilt als Genie im Keller","motiv":"Konrad hatte entdeckt, dass Jonas Weine gepanscht hat, und wollte ihn anzeigen.","geheimnis":"Panscherei mit Zucker und Fremdwein","alibi_behauptet":"Ab 21:10 im Hof beim Verladen","alibi_wahrheit":"Stellte um 21:15 die Probiergläser im Keller bereit und gab Gift in Konrads Glas","ist_taeter":true},
+{"id":"c3","name":"Dr. Mara Lenz","rolle":"Weinkritikerin","beziehung_zum_opfer":"bewertete seine Weine seit Jahren","oeffentlich":"Ihre Punkte entscheiden über Preise","motiv":"Konrad drohte, ihre gekauften Bewertungen öffentlich zu machen.","geheimnis":"Sie nimmt Geld für gute Bewertungen.","alibi_behauptet":"Rauchte im Hof","alibi_wahrheit":"Rauchte von 21:12 bis 21:35 im Hof mit Felix","ist_taeter":false},
+{"id":"c4","name":"Felix Bremer","rolle":"Neffe des Opfers","beziehung_zum_opfer":"sollte das Weingut eines Tages übernehmen","oeffentlich":"Start-up-Gründer aus Köln, ständig knapp bei Kasse","motiv":"Konrad verweigerte ihm Geld für sein Start-up.","geheimnis":"Er verkauft heimlich alte Flaschen aus dem Keller.","alibi_behauptet":"Im Hof bei den Autos","alibi_wahrheit":"Lud von 21:10 bis 21:35 Kisten in sein Auto, Mara stand daneben","ist_taeter":false}],
+"taeter":"c2",
+"wahrheit":{"tathergang":"Jonas spülte um 21:15 die Probiergläser und gab das Pflanzenschutzmittel in Konrads Glas, das an seinem festen Platz stand. Um 21:30 goss sich Konrad die Spätlese ein und starb wenige Minuten später.","motiv":"Konrad hatte die Panscherei entdeckt und wollte Jonas am Montag anzeigen.","methode":"Gift im Probierglas","gelegenheit":"Nur der Kellermeister bereitete die Gläser vor."},
+"zeitstrahl":[{"zeit":"21:00","ereignis":"Konrad kündigt eine private Probe im Keller für 21:30 an","beteiligte":[]},{"zeit":"21:05","ereignis":"Streit zwischen Helene und Konrad auf der Terrasse","beteiligte":["c1"]},{"zeit":"21:10","ereignis":"Felix beginnt, Kisten zu verladen","beteiligte":["c4"]},{"zeit":"21:12","ereignis":"Mara geht zum Rauchen in den Hof","beteiligte":["c3"]},{"zeit":"21:15","ereignis":"Jonas bereitet die Gläser im Keller vor und vergiftet Konrads Glas","beteiligte":["c2"]},{"zeit":"21:20","ereignis":"Helene telefoniert im Salon","beteiligte":["c1"]},{"zeit":"21:30","ereignis":"Konrad trinkt im Keller","beteiligte":[]},{"zeit":"21:40","ereignis":"Jonas findet Konrad angeblich tot auf","beteiligte":["c2"]}],
+"hinweise":[
+{"id":"h1","runde":1,"titel":"Notiz des Notarztes","text":"„Vergiftung mit einem Pflanzenschutzmittel. Wirkt innerhalb von fünf bis zehn Minuten.“","art":"Dokument","bringt_ein":"host","bedeutung":"Das Gift wurde kurz vor 21:30 getrunken.","belastet":[],"entlastet":[],"falsche_faehrte":false},
+{"id":"h2","runde":1,"titel":"Streit auf der Terrasse","text":"Felix: „Um fünf nach neun hab ich Tante Helene und Onkel Konrad auf der Terrasse streiten hören. Sie hat geschrien: ‚Das wirst du bereuen!‘“","art":"Aussage","bringt_ein":"c4","bedeutung":"Falsche Fährte gegen Helene; es ging um ihre Schulden.","belastet":["c1"],"entlastet":[],"falsche_faehrte":true},
+{"id":"h3","runde":1,"titel":"Das Probierglas","text":"Konrads Glas mit seinem Monogramm hat Rückstände. Die Flasche Spätlese daneben ist sauber.","art":"Gegenstand","bringt_ein":"host","bedeutung":"Das Gift war nur im Glas, nicht im Wein.","belastet":[],"entlastet":[],"falsche_faehrte":false},
+{"id":"h4","runde":1,"titel":"Maras Notizbuch","text":"Eintrag von heute: „K. weiß Bescheid. Muss heute Abend mit ihm reden.“","art":"Dokument","bringt_ein":"c3","bedeutung":"Falsche Fährte gegen Mara; es geht um ihre gekauften Bewertungen.","belastet":["c3"],"entlastet":[],"falsche_faehrte":true},
+{"id":"h5","runde":2,"titel":"Aussage der Aushilfe","text":"„Die Gläser für Herrn Bremers Probe stellt immer der Kellermeister bereit. Heute hat er das so gegen Viertel nach neun gemacht.“","art":"Aussage","bringt_ein":"host","bedeutung":"Jonas hatte Gelegenheit und lügt beim Alibi.","belastet":["c2"],"entlastet":[],"falsche_faehrte":false},
+{"id":"h6","runde":2,"titel":"Brief vom Anwalt","text":"Konrad wollte am Montag sein Testament ändern: Das Weingut sollte an eine Stiftung gehen.","art":"Dokument","bringt_ein":"c1","bedeutung":"Motiv für Helene und Felix, aber keine Gelegenheit.","belastet":["c1","c4"],"entlastet":[],"falsche_faehrte":true},
+{"id":"h7","runde":2,"titel":"Gefundene Quittung","text":"Eine Quittung des Casinos Trier über 40.000 Euro, ausgestellt auf Helene Bremer.","art":"Dokument","bringt_ein":"c2","bedeutung":"Jonas lenkt den Verdacht auf Helene.","belastet":["c1"],"entlastet":[],"falsche_faehrte":true},
+{"id":"h8","runde":2,"titel":"Inventurliste Geräteschuppen","text":"Ein Kanister Pflanzenschutzmittel wurde gestern entnommen. Kürzel: „J.W.“","art":"Dokument","bringt_ein":"host","bedeutung":"Jonas hatte Zugang zum Gift.","belastet":["c2"],"entlastet":[],"falsche_faehrte":false},
+{"id":"h9","runde":3,"titel":"Laborbericht im Jackett","text":"In Konrads Jackett: Analyse der Spätlese 2017. Ergebnis: mit Zucker und fremdem Wein gestreckt.","art":"Dokument","bringt_ein":"host","bedeutung":"Motiv: Konrad hatte die Panscherei entdeckt.","belastet":["c2"],"entlastet":[],"falsche_faehrte":false},
+{"id":"h10","runde":3,"titel":"Handyvideo vom Hof","text":"Felix zeigt ein Video von 21:12 bis 21:35: Er lädt Kisten ein, Mara raucht daneben. Jonas ist nicht zu sehen.","art":"Beweis","bringt_ein":"c4","bedeutung":"Entlastet Felix und Mara und widerlegt Jonas’ Alibi.","belastet":["c2"],"entlastet":["c3","c4"],"falsche_faehrte":false},
+{"id":"h11","runde":3,"titel":"Anrufliste","text":"Helenes Handy: Anruf an ihre Schwester von 21:20 bis 21:38 Uhr.","art":"Dokument","bringt_ein":"host","bedeutung":"Entlastet Helene.","belastet":[],"entlastet":["c1"],"falsche_faehrte":false},
+{"id":"h12","runde":3,"titel":"Mara gesteht","text":"„Ja, ich habe Geld für Punkte genommen. Darüber wollte ich mit Konrad reden, nicht über Mord.“","art":"Aussage","bringt_ein":"c3","bedeutung":"Löst die Fährte aus Hinweis 4 auf.","belastet":[],"entlastet":["c3"],"falsche_faehrte":false}],
+"loesungsweg":[{"schritt":1,"hinweise":["h1","h3"],"folgerung":"Das Gift war im Glas und wurde kurz vor 21:30 getrunken."},{"schritt":2,"hinweise":["h5","h10"],"folgerung":"Jonas bereitete um 21:15 die Gläser vor und war nicht im Hof, wie er behauptet."},{"schritt":3,"hinweise":["h8","h9"],"folgerung":"Jonas hatte das Gift und ein Motiv: Konrad hatte seine Panscherei entdeckt."}],
+"entlastung":[{"figur":"c1","hinweise":["h11"],"erklaerung":"Sie telefonierte zur Tatzeit, der Streit drehte sich um ihre Schulden."},{"figur":"c3","hinweise":["h10","h12"],"erklaerung":"Sie war im Hof, ihr Geheimnis sind gekaufte Bewertungen."},{"figur":"c4","hinweise":["h10"],"erklaerung":"Das Video zeigt ihn im Hof, sein Geheimnis ist der Flaschenverkauf."}],
+"spieler":["Anna","Ben","Clara","David"],"erstellt":"Beispiel",
+"qualitaet":null,
+"hefte":{
+"c1":{"einleitung":"Du bist Helene Bremer, seit 30 Jahren die Frau an Konrads Seite und das Herz des Weinguts. Die Gäste lieben dich, die Angestellten fürchten deinen Blick für Details. Heute Abend sollte dein großer Auftritt sein.","persoenlichkeit":"Herzlich, elegant, aber schnell gereizt, wenn man dich in die Enge treibt.","kostuem":"Kleid in Dunkelrot, Perlenkette, ein Weinglas immer in der Hand.","beziehungen":[{"zu":"Felix Bremer","text":"Dein Neffe. Du magst ihn, hältst ihn aber für leichtsinnig."},{"zu":"Jonas Weidig","text":"Der Kellermeister ist dir unheimlich still."}],"was_du_weisst":["Um 21:05 hast du mit Konrad auf der Terrasse gestritten.","Ab 21:20 hast du im Salon mit deiner Schwester telefoniert."],"geheimnis":"Du hast 40.000 Euro Schulden im Casino Trier. Konrad hat es heute herausgefunden.","taeter_info":"","runden":[{"runde":1,"ziel":"Wirke trauernd, aber gefasst.","erzaehle":"Dass Konrad viele Feinde hatte.","verschweige":"Den Streit und die Schulden.","fragen":["Felix, wo warst du um neun?","Mara, worüber wolltest du mit Konrad reden?"]},{"runde":2,"ziel":"Lenk den Verdacht von dir weg.","erzaehle":"Den Brief vom Anwalt: Konrad wollte alles einer Stiftung vermachen.","verschweige":"Die Schulden.","fragen":["Jonas, wer hatte Zugang zum Keller?"]},{"runde":3,"ziel":"Reinen Tisch machen.","erzaehle":"Deine Schulden – und dass du zur Tatzeit telefoniert hast.","verschweige":"Nichts mehr.","fragen":["Wer hat eigentlich die Gläser vorbereitet?"]}],"saetze":["Konrad war kein einfacher Mann.","In diesem Haus wird nicht geschrien!","Noch ein Schluck, meine Lieben?"]},
+"c2":{"einleitung":"Du bist Jonas Weidig, der Kellermeister. Ohne dich gäbe es keinen preisgekrönten Bremer-Riesling. Doch dein Ruhm steht auf Sand: Du hast jahrelang gepanscht. Konrad hat es entdeckt.","persoenlichkeit":"Ruhig, höflich, fachkundig. Du redest lieber über Wein als über dich.","kostuem":"Arbeitsschürze, Hemd mit hochgekrempelten Ärmeln.","beziehungen":[{"zu":"Helene Bremer","text":"Du hast im Keller eine Casino-Quittung von ihr gefunden. Die könnte nützlich sein."},{"zu":"Felix Bremer","text":"Du weißt, dass er Flaschen klaut. Du hast geschwiegen."}],"was_du_weisst":["Gestern hast du einen Kanister Pflanzenschutzmittel aus dem Schuppen geholt.","Um 21:40 hast du Konrad gefunden und Alarm geschlagen."],"geheimnis":"Die Panscherei – und der Mord.","taeter_info":"Um 21:15 hast du die Probiergläser vorbereitet und das Gift in Konrads Glas mit Monogramm gegeben. Deine Lüge: Ab 21:10 warst du im Hof beim Verladen. Bleib dabei, so lange es geht.","runden":[{"runde":1,"ziel":"Sei hilfsbereit und unauffällig.","erzaehle":"Dass du Konrad gefunden hast und schockiert bist.","verschweige":"Dass du im Keller warst.","fragen":["Helene, worüber habt ihr gestritten?"]},{"runde":2,"ziel":"Verdacht auf Helene lenken.","erzaehle":"Die Casino-Quittung, die du gefunden hast.","verschweige":"Die Gläser und das Gift.","fragen":["Mara, was weiß Konrad über dich?"]},{"runde":3,"ziel":"Dein Alibi verteidigen.","erzaehle":"Dass jeder in den Keller hätte gehen können.","verschweige":"Die Tat.","fragen":["Felix, warum lädst du nachts Kisten ein?"]}],"saetze":["Der Wein lügt nie.","Ich war die ganze Zeit draußen, fragt doch die anderen.","Kann ich jemandem nachschenken?"]},
+"c3":{"einleitung":"Du bist Dr. Mara Lenz, die gefürchtetste Weinkritikerin an der Mosel. Deine Punkte machen Winzer reich oder ruinieren sie. Konrad hat herausgefunden, wie du zu deinen Urteilen kommst.","persoenlichkeit":"Scharfzüngig, arrogant, aber mit trockenem Humor.","kostuem":"Hosenanzug, Brille, Notizbuch.","beziehungen":[{"zu":"Felix Bremer","text":"Ihr habt im Hof zusammen geraucht. Er wirkte nervös."}],"was_du_weisst":["Von 21:12 bis 21:35 warst du im Hof. Felix hat Kisten verladen.","Den Kellermeister hast du im Hof nicht gesehen."],"geheimnis":"Du nimmst Geld für gute Bewertungen.","taeter_info":"","runden":[{"runde":1,"ziel":"Wahre deine Würde.","erzaehle":"Dass du Konrads Weine immer fair bewertet hast.","verschweige":"Dein Notizbuch.","fragen":["Jonas, wann hast du Konrad gefunden?"]},{"runde":2,"ziel":"Herausfinden, wer lügt.","erzaehle":"Dass du im Hof warst.","verschweige":"Dass Felix Kisten eingeladen hat.","fragen":["Helene, warum hast du geschrien?"]},{"runde":3,"ziel":"Dich entlasten.","erzaehle":"Dein Geständnis über die gekauften Punkte.","verschweige":"Nichts mehr.","fragen":["Jonas, warum habe ich dich im Hof nie gesehen?"]}],"saetze":["Neunzig Punkte? Vielleicht.","Ich kritisiere Wein, keine Menschen.","Wie banal."]},
+"c4":{"einleitung":"Du bist Felix Bremer, Konrads Neffe und eigentlich der Erbe. Dein Start-up in Köln frisst Geld, und Onkel Konrad hat dir heute jeden Cent verweigert.","persoenlichkeit":"Charmant, hektisch, redet viel, wenn er nervös ist.","kostuem":"Sneaker, Sakko, Smartphone immer in der Hand.","beziehungen":[{"zu":"Helene Bremer","text":"Deine Tante. Du hast ihren Streit mit Konrad gehört."},{"zu":"Dr. Mara Lenz","text":"Sie stand im Hof neben dir."}],"was_du_weisst":["Um 21:05 hast du Helene und Konrad streiten hören.","Von 21:12 bis 21:35 hast du im Hof gefilmt, während du Kisten eingeladen hast."],"geheimnis":"Du verkaufst heimlich alte Flaschen aus dem Keller.","taeter_info":"","runden":[{"runde":1,"ziel":"Ablenken.","erzaehle":"Den Streit auf der Terrasse.","verschweige":"Die Kisten.","fragen":["Helene, was solltest du bereuen?"]},{"runde":2,"ziel":"Nicht als Erbschleicher dastehen.","erzaehle":"Dass Konrad dir Geld verweigert hat.","verschweige":"Das Video.","fragen":["Jonas, wo warst du um Viertel nach neun?"]},{"runde":3,"ziel":"Die Wahrheit herausbringen.","erzaehle":"Das Handyvideo – und damit deinen Flaschenverkauf.","verschweige":"Nichts mehr.","fragen":["Jonas, warum bist du nicht im Video?"]}],"saetze":["Das ist ein Missverständnis!","Ich hab’s auf Video, Leute!","Onkel Konrad hätte das gewollt."]}},
+"leitung":{"vorbereitung":["Rollen eine Woche vorher verschicken","Hinweiskarten ausdrucken und nach Runden sortieren","Ein Weinglas mit Monogramm als Requisite bereitstellen"],"begruessung":"Willkommen auf dem Weingut Bremer! Heute Abend sollte der neue Jahrgang gefeiert werden. Draußen zieht ein Gewitter über die Weinberge, drinnen funkeln die Kerzen. Doch um 21:40 Uhr wurde Konrad Bremer tot im Weinkeller gefunden, neben seinem Probiertisch. Vergiftet. Die Polizei steckt wegen des Unwetters fest. Bis sie eintrifft, liegt es an euch: Einer von euch ist ein Mörder.","runden":[{"runde":1,"vorlesen":"Der Notarzt hat eine Notiz hinterlassen, und im Keller steht noch Konrads Glas. Stellt euch einander vor – und hört genau hin, wer was verschweigt.","anleitung":"Lies Hinweis 1 und 3 vor. Dann bringen Felix und Mara ihre Hinweise ein.","dauer_min":35},{"runde":2,"vorlesen":"Das Gewitter tobt. In Konrads Büro tauchen Papiere auf, die alles verändern könnten.","anleitung":"Lies Hinweis 5 und 8 vor. Helene und Jonas bringen ihre Hinweise ein.","dauer_min":35},{"runde":3,"vorlesen":"Kurz vor Mitternacht. Im Jackett des Toten steckt ein Umschlag. Zeit, dass alle Masken fallen.","anleitung":"Lies Hinweis 9 und 11 vor. Felix und Mara bringen ihre letzten Hinweise ein.","dauer_min":35}],"abstimmung":"Jeder stimmt geheim ab. Danach wird aufgelöst.","aufloesung":"Konrad Bremer starb nicht am Wein, sondern am Glas. Das Gift wirkte binnen Minuten, also wurde es kurz vor 21:30 getrunken. Die Gläser stellte wie immer der Kellermeister bereit – gegen Viertel nach neun. Jonas Weidig behauptete, im Hof gewesen zu sein. Doch Felix’ Video zeigt den Hof von 21:12 bis 21:35: Mara, Felix, Kisten – aber kein Jonas. Gestern entnahm Jonas einen Kanister Pflanzenschutzmittel. Und in Konrads Jackett lag der Beweis für sein Motiv: Die Spätlese 2017 war gepanscht. Konrad wollte ihn am Montag anzeigen. Helene hatte Schulden, Mara gekaufte Punkte und Felix gestohlene Flaschen. Aber nur einer hatte Gift, Gelegenheit und ein Motiv: Jonas Weidig.","einladung":"Ihr seid eingeladen zur Präsentation des neuen Jahrgangs auf dem Weingut Bremer! Kommt in eurer Rolle, das Kostüm erfahrt ihr bald. Es könnte ein mörderischer Abend werden …","menue":[{"gang":"Vorspeise","gericht":"Zwiebelkuchen mit Federweißer"},{"gang":"Hauptgang","gericht":"Rieslingbraten mit Kartoffelklößen"},{"gang":"Dessert","gericht":"Weinbergpfirsich-Crumble"}],"deko":["Weinkisten als Beistelltische","Kerzen in leeren Flaschen","Absperrband vor der Kellertür"],"musik":"Leise Jazz-Standards, beim Fund ein Donnergrollen."},
+"cfg":{"diff":"leicht"}};
+
+/* ---------- Start ---------- */
+DEMO.paket=buildPaket(DEMO,{stil:'landhaus',motto:'Im Wein liegt Wahrheit – und manchmal Gift.',
+ einladung:{ueberschrift:'Einladung zur Weinprobe auf Gut Bremer',text:'Herzlich laden wir Sie zur großen Herbstprobe auf unser Weingut an der Mosel ein. Es gibt drei Gänge, ausgesuchte Weine und eine Überraschung im Keller. Bitte erscheinen Sie in ländlicher Abendgarderobe und bringen Sie gute Laune und einen wachen Verstand mit.',wann_wo:'[Datum] · 18:30 Uhr · [Ort]',kostuem:'Winzerschürze, Trachtenjanker oder elegantes Landhaus-Outfit'},
+ menue:{titel:'Herbstmenü auf Gut Bremer',gaenge:[{gang:'Vorspeise',name:'Zwiebelkuchen mit Federweißer',beschreibung:'Warmer Hefeteig mit Speck und Zwiebeln, dazu der junge Wein der Saison',umsetzung:''},{gang:'Hauptgang',name:'Rieslingbraten mit Kartoffelklößen',beschreibung:'Zart geschmort im Weißwein, mit Rotkohl',umsetzung:''},{gang:'Dessert',name:'Weinbergpfirsich-Crumble',beschreibung:'Warm aus dem Ofen, mit Vanilleeis',umsetzung:''}],getraenke:[{name:'Federweißer',beschreibung:'Jung, süß und leicht perlend'},{name:'Riesling trocken',beschreibung:'Zum Braten'}]},
+ tischkarten:[{figur:'c1',titel:'Gutsherrin'},{figur:'c2',titel:'Geschäftspartner'},{figur:'c3',titel:'Ärztin'},{figur:'c4',titel:'Erbe'}],
+ aufgaben:[{runde:1,titel:'Blindverkostung',anleitung:'Jeder Gast probiert zwei Weine mit verbundenen Augen und rät, welcher trocken und welcher lieblich ist. Wer richtig liegt, darf eine Frage mehr stellen.',dauer_min:8}],
+ einkauf:['Kerzen','Kreidetafel für die Weinkarte','Schlichte Papierbögen, Kaffee zum Altern des Papiers','Weingläser, Korken als Dekoration'],
+ geheimauftraege:[{figur:'c1',bei_hinweis:'h2',auftrag:'Schau dabei mehrmals nervös zur Tür und dreh dabei an deinem Ehering.',ausrede:'Ich warte auf den Nachtisch aus der Küche und bin schon den ganzen Abend angespannt.'},{figur:'c2',bei_hinweis:'h3',auftrag:'Stell dein Glas unauffällig in die Mitte des Tisches und schiebe es einem Nachbarn zu.',ausrede:'Ich wollte nur, dass er den Wein einmal probiert, das macht ein Kellermeister eben so.'},{figur:'c3',bei_hinweis:'h6',auftrag:'Notiere dir verstohlen etwas auf eine Serviette und steck sie ein.',ausrede:'Das sind nur meine Eindrücke zum Wein, Berufskrankheit einer Kritikerin.'},{figur:'c4',bei_hinweis:'h9',auftrag:'Verlass kurz den Raum und komm mit dem Handy in der Hand zurück.',ausrede:'Mein Start-up hat mich angerufen, es gibt Ärger mit den Investoren.'}]},
+ {requisiten:[{hinweis:'h6',typ:'brief',absender:'Kanzlei Dr. Wolff',empfaenger:'Gut Bremer',datum:'12. September',ueberschrift:'Schreiben der Kanzlei',text:'',zustand:'leicht geknickt',bastel:'Auf Papier drucken, falten und mit Kaffee leicht tönen.'},{hinweis:'h7',typ:'quittung',absender:'Landhandel Müller',empfaenger:'',datum:'',ueberschrift:'Quittung',text:'',zustand:'zerknüllt',bastel:'Zerknüllen und glattstreichen.'}],raetsel:[{runde:1,typ:'caesar',titel:'Die Botschaft am Fass',einleitung:'Auf einem Fass klebt ein Zettel in seltsamer Schrift. Jeder Buchstabe wurde im Alphabet verschoben.',klar:'Der Schluessel liegt im Keller',herleitung:'Verschiebung um 3 Stellen.',schaltet_frei:'h3',tipp1:'Es ist die Zahl der Gänge des Menüs.',tipp2:'Verschiebe jeden Buchstaben drei Stellen zurück.'}]});
+
+renderSetup();
+if(S.game&&location.hash==='#spiel')show('game');
+if(FBM()&&new URLSearchParams(location.search).get('raum'))show('guest');
+}
+</script>
+</body>
+</html>
