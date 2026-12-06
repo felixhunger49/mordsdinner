@@ -842,8 +842,8 @@ function roomCard(g){
  if(!SERVER)return lrCard(g);
  if(!S.room)return `<div class="card"><h3>Live-Raum für die Handys der Gäste</h3><p class="muted">Jeder Gast öffnet einen Link und sieht nur seine eigene Rolle, seine Hinweise und die Abstimmung. Wenn du die Runde wechselst, erscheint alles live bei allen.</p><button class="primary" data-roomopen="1">Live-Raum eröffnen</button></div>`;
  const cl=(S.roomState||{}).claims||{},n=g.figuren.filter(f=>cl[f.id]).length;
- return `<div class="card"><h3>Live-Raum</h3><p class="muted">Schick den Gästen diesen Link oder lass sie ihn mit dem Handy eintippen:</p>
- <p class="big" style="margin:.2em 0"><b>${esc(S.room.code)}</b></p><p style="word-break:break-all"><a href="${esc(roomUrl())}" target="_blank" rel="noopener">${esc(roomUrl())}</a></p>
+ return `<div class="card"><h3>Live-Raum</h3><p class="muted">Lass die Gäste den QR-Code scannen oder schick ihnen den Link („Link kopieren“):</p>
+ ${qrBox(roomUrl(),'Gäste scannen den QR-Code mit der Handykamera')}<p class="muted" style="text-align:center;margin:0">Code <b class="big">${esc(S.room.code)}</b></p>
  <div class="row"><button data-roomcopy="1">Link kopieren</button><button class="ghost" data-roomclose="1">Raum schließen</button></div>
  <p style="margin-top:12px"><b>${n} von ${g.figuren.length}</b> Plätzen sind belegt.</p>
  <div class="names">${g.figuren.map(f=>`<div class="row" style="justify-content:space-between"><span>${esc(pname(f)||f.name)} <span class="muted small">${esc(f.name)}</span></span>${cl[f.id]?`<span class="pill ok">dabei</span><button class="small" data-roomfree="${esc(f.id)}">freigeben</button>`:'<span class="pill">offen</span>'}</div>`).join('')}</div>
@@ -903,19 +903,75 @@ async function lrOpenRoom(){
 async function lrCloseRoom(){
  const L=S.lr,g=G();S.lr=null;save();render();if(!DB||!L)return;
  try{for(const f of g.figuren)await DB.doc('rooms/'+L.code+'/figs/'+f.id).delete();await DB.doc('rooms/'+L.code).delete()}catch(e){}}
+/* Ein einziger Live-Raum für alle Versionen: Auf claude.ai übergibt dieser Knopf den Fall an die Web-App (Pages),
+   die den Raum über Firebase eröffnet und einen QR-Code für die Gäste zeigt. Der Fall reist gepackt im Link hinter dem #
+   und geht dabei an keinen Server. */
+const PAGES_URL='https://felixhunger49.github.io/mordsdinner/';
+const b64url=s=>s.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function packGame(g){
+ const b=new TextEncoder().encode(JSON.stringify(g));
+ if(typeof CompressionStream==='undefined')return 'j'+b64url(lrB64(b));
+ return 'g'+b64url(lrB64(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()))}
+async function unpackGame(s){
+ let t=s.slice(1).replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';let b=lrUn(t);
+ if(s[0]==='g')b=new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+ return JSON.parse(new TextDecoder().decode(b))}
+let lrHand={key:'',url:''};
 function lrCard(g){
  if(FBM())return fbCard(g);
- if(!DB)return '';
- if(S.lr&&S.lr.titel!==g.titel){S.lr=null}
- if(!S.lr)return `<div class="card"><h3>Live-Raum für die Handys der Gäste</h3><p class="muted">Jeder Gast bekommt einen persönlichen Code und sieht damit auf dem eigenen Handy nur seine Rolle, seine Hinweise und die Hinweise der Spielleitung. Wechselst du die Runde, erscheinen die neuen Hinweise live.</p>
- <p class="muted small">Voraussetzung: Die App ist über „Teilen“ mit einem Link freigegeben, und die Gäste sind bei claude.ai angemeldet (ein kostenloses Konto genügt). Abstimmen geht hier nicht auf dem Gast-Handy, die Stimmen trägst du wie gewohnt ein.</p>
- <button class="primary" data-lropen="1">Live-Raum eröffnen</button></div>`;
- return `<div class="card"><h3>Live-Raum ${esc(S.lr.code)}</h3><p class="muted">Schick jedem Gast seinen persönlichen Code. Er öffnet die App, tippt auf „Ich bin Gast“ und gibt den Code ein.</p>
- <div class="names">${g.figuren.map(f=>`<button data-lrcopy="${esc(f.id)}"><b>${esc(pname(f)||f.name)}</b><span class="muted small">${esc(f.name)} · ${esc(lrCode(f))} · Nachricht kopieren</span></button>`).join('')}</div>
- ${S.lrErr?`<p role="alert">${esc(S.lrErr)}</p>`:''}
- <div class="row" style="margin-top:12px"><button data-lrsync="1">Neu veröffentlichen</button><button class="ghost" data-lrclose="1">Raum schließen</button></div>
- <p class="muted small">Bis die Hinweise einer Runde freigegeben sind, gibt es sie auf dem Gast-Handy nicht, auch nicht verschlüsselt.</p></div>`}
+ const key=JSON.stringify(g).length+'|'+g.titel;
+ if(lrHand.key!==key){lrHand={key,url:''};packGame(g).then(p=>{if(lrHand.key!==key)return;lrHand.url=PAGES_URL+'#fall='+p;const a=$('#lrGo');if(a){a.href=lrHand.url;a.style.opacity=''}}).catch(()=>{})}
+ return `<div class="card"><h3>Live-Raum für die Handys der Gäste</h3><p class="muted">Der Live-Raum läuft in der Mordsdinner-Web-App. Ein Tipp öffnet sie in einem neuen Tab, übernimmt diesen Fall und eröffnet den Raum. Dort erscheint ein QR-Code, den die Gäste mit der Handykamera scannen. Gäste brauchen kein Konto, abgestimmt wird geheim auf dem Handy.</p>
+ <a id="lrGo" class="primary" target="_blank" rel="noopener" href="${esc(lrHand.url||PAGES_URL)}" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;text-decoration:none;${lrHand.url?'':'opacity:.6'}">Live-Raum eröffnen</a>
+ <p class="muted small">Lass den neuen Tab während des Spiels offen: Dort steuerst du ab dann die Runden.</p></div>`}
 
+
+/* ---------- QR-Code (Byte-Modus, Fehlerkorrektur M, Version 1–10) als SVG, ohne fremde Bibliothek ---------- */
+const QR=(()=>{
+ const ECC=[0,10,16,26,18,24,16,18,22,22,26],NB=[0,1,1,1,2,2,4,4,4,5,5];
+ const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z};
+ const rsDiv=d=>{const r=new Array(d).fill(0);r[d-1]=1;let root=1;for(let i=0;i<d;i++){for(let j=0;j<d;j++){r[j]=mul(r[j],root);if(j+1<d)r[j]^=r[j+1]}root=mul(root,2)}return r};
+ const rsRem=(data,dv)=>{const r=dv.map(()=>0);for(const b of data){const f=b^r.shift();r.push(0);dv.forEach((c,i)=>r[i]^=mul(c,f))}return r};
+ const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+ const dataCw=v=>Math.floor(raw(v)/8)-ECC[v]*NB[v];
+ const align=v=>{if(v===1)return[];const n=Math.floor(v/7)+2,step=Math.ceil((v*4+4)/(n*2-2))*2,r=[6];for(let p=v*4+10;r.length<n;p-=step)r.splice(1,0,p);return r};
+ const bit=(x,i)=>((x>>>i)&1)!==0;
+ return text=>{
+  const bytes=[...new TextEncoder().encode(text)];let v=1;
+  while(v<=10&&4+(v<10?8:16)+8*bytes.length>dataCw(v)*8)v++;
+  if(v>10)throw new Error('Text zu lang für den QR-Code');
+  const bits=[],put=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1)};
+  put(4,4);put(bytes.length,v<10?8:16);bytes.forEach(b=>put(b,8));
+  const cap=dataCw(v)*8;put(0,Math.min(4,cap-bits.length));while(bits.length%8)bits.push(0);
+  const data=[];for(let i=0;i<bits.length;i+=8)data.push(parseInt(bits.slice(i,i+8).join(''),2));
+  for(let p=0xEC;data.length<dataCw(v);p^=0xEC^0x11)data.push(p);
+  // Fehlerkorrektur und Verschränken der Blöcke
+  const nb=NB[v],el=ECC[v],rc=Math.floor(raw(v)/8),ns=nb-rc%nb,sl=Math.floor(rc/nb),dv=rsDiv(el),blocks=[];
+  for(let i=0,k=0;i<nb;i++){const d=data.slice(k,k+sl-el+(i<ns?0:1));k+=d.length;const e=rsRem(d,dv);if(i<ns)d.push(0);blocks.push(d.concat(e))}
+  const cw=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sl-el||j>=ns)cw.push(b[i])});
+  // Matrix
+  const n=v*4+17,M=[...Array(n)].map(()=>Array(n).fill(false)),F=[...Array(n)].map(()=>Array(n).fill(false));
+  const fn=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+  for(let i=0;i<n;i++){fn(6,i,i%2===0);fn(i,6,i%2===0)}
+  for(const [cx,cy] of [[3,3],[n-4,3],[3,n-4]])for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy,dd=Math.max(Math.abs(dx),Math.abs(dy));if(x>=0&&x<n&&y>=0&&y<n)fn(x,y,dd!==2&&dd!==4)}
+  const ap=align(v),la=ap.length-1;
+  ap.forEach((ax,i)=>ap.forEach((ay,j)=>{if((i===0&&j===0)||(i===0&&j===la)||(i===la&&j===0))return;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)fn(ax+dx,ay+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}));
+  const fmt=mask=>{const d=(0<<3)|mask;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=((d<<10)|r)^0x5412;
+   for(let i=0;i<=5;i++)fn(8,i,bit(b,i));fn(8,7,bit(b,6));fn(8,8,bit(b,7));fn(7,8,bit(b,8));for(let i=9;i<15;i++)fn(14-i,8,bit(b,i));
+   for(let i=0;i<8;i++)fn(n-1-i,8,bit(b,i));for(let i=8;i<15;i++)fn(8,n-15+i,bit(b,i));fn(8,n-8,true)};
+  fmt(0);
+  if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=(v<<12)|r;for(let i=0;i<18;i++){const a=n-11+i%3,c=Math.floor(i/3);fn(a,c,bit(b,i));fn(c,a,bit(b,i))}}
+  let k=0;for(let right=n-1;right>=1;right-=2){if(right===6)right=5;for(let vt=0;vt<n;vt++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?n-1-vt:vt;if(!F[y][x]&&k<cw.length*8){M[y][x]=bit(cw[k>>>3],7-(k&7));k++}}}
+  const inv=(m,x,y)=>[(x+y)%2,y%2,x%3,(x+y)%3,(Math.floor(x/3)+Math.floor(y/2))%2,x*y%2+x*y%3,(x*y%2+x*y%3)%2,((x+y)%2+x*y%3)%2][m]===0;
+  const apply=m=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!F[y][x]&&inv(m,x,y))M[y][x]=!M[y][x]};
+  const pen=()=>{let p=0,dark=0;for(let y=0;y<n;y++)for(let x=0;x<n;x++){if(M[y][x])dark++;if(x<n-1&&y<n-1){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}}
+   for(let a=0;a<2;a++)for(let i=0;i<n;i++){let run=1;for(let j=1;j<n;j++){const s=a?M[j][i]===M[j-1][i]:M[i][j]===M[i][j-1];if(s){run++;if(run===5)p+=3;else if(run>5)p++}else run=1}}
+   return p+Math.floor(Math.abs(dark*20-n*n*10)/(n*n))*10};
+  let best=0,bp=Infinity;for(let m=0;m<8;m++){apply(m);fmt(m);const p=pen();if(p<bp){bp=p;best=m}apply(m)}
+  apply(best);fmt(best);
+  let d='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(M[y][x])d+=`M${x+4} ${y+4}h1v1h-1z`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n+8} ${n+8}" shape-rendering="crispEdges" role="img" aria-label="QR-Code"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`}})();
+const qrBox=(url,hint)=>{let svg='';try{svg=QR(url)}catch(e){return ''}return `<div style="text-align:center;margin:10px 0"><div style="display:inline-block;width:min(240px,70vw);background:#fff;padding:4px;border-radius:10px">${svg}</div><p class="muted small" style="margin:.3em 0 0">${esc(hint||'Mit der Handykamera scannen')}</p></div>`};
 
 /* ---------- Live-Raum über Firebase (GitHub Pages): Gäste treten per Code bei, Rollen Ende-zu-Ende verschlüsselt ---------- */
 /* Gleiche Technik wie die Clocktower-App: anonyme Anmeldung, ECDH + AES-GCM. Die Datei js/net.js gibt es nur in der Pages-Version. */
@@ -985,7 +1041,7 @@ function fbCard(g){
  if(!S.fb)return `<div class="card"><h3>Live-Raum für die Handys der Gäste</h3><p class="muted">Jeder Gast öffnet den Link oder gibt den Code ein, wählt seine Figur und sieht nur die eigene Rolle, seine Hinweise und die Hinweise der Spielleitung. Wechselst du die Runde, erscheinen die neuen Hinweise live. Abgestimmt wird geheim auf dem Handy.</p><button class="primary" data-fbopen="1">Live-Raum eröffnen</button>${S.fbErr?`<p role="alert">${esc(S.fbErr)}</p>`:''}</div>`;
  const link=location.origin+location.pathname+'?raum='+S.fb.code,taken={};for(const p of Object.values(fbPlayers))if(p&&p.fig)taken[p.fig]=1;
  const n=g.figuren.filter(f=>taken[f.id]).length;
- return `<div class="card"><h3>Live-Raum</h3><p class="muted">Code für die Gäste:</p><p class="big" style="margin:.1em 0"><b>${esc(S.fb.code)}</b></p><p style="word-break:break-all"><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p>
+ return `<div class="card"><h3>Live-Raum</h3>${qrBox(link,'Gäste scannen den QR-Code mit der Handykamera')}<p class="muted" style="text-align:center;margin:0">oder öffnen ${esc(location.host+location.pathname)} → „Ich bin Gast“ → Code <b class="big">${esc(S.fb.code)}</b></p>
  <div class="row"><button data-fbcopy="1">Link kopieren</button><button class="ghost" data-fbclose="1">Raum schließen</button></div>
  <p style="margin-top:12px"><b>${n} von ${g.figuren.length}</b> Plätzen sind belegt.</p>
  <div class="names">${g.figuren.map(f=>`<div class="row" style="justify-content:space-between"><span>${esc(pname(f)||f.name)} <span class="muted small">${esc(f.name)}</span></span>${taken[f.id]?`<span class="pill ok">dabei</span><button class="small" data-fbfree="${esc(f.id)}">freigeben</button>`:'<span class="pill">offen</span>'}<button class="small" data-fbvorab="${esc(f.id)}">Vorab-Link kopieren</button></div>`).join('')}</div>
@@ -1062,6 +1118,8 @@ function guestStart(){
 $('#btnGuest').onclick=()=>show('guest');
 $('#btnGuestBack').onclick=()=>{for(const u of gUnsub)try{u()}catch(e){}gUnsub=[];show('setup')};
 async function guestJoin(raw){
+ const clean=String(raw).toUpperCase().replace(/[^A-Z0-9]/g,'');
+ if(/^[A-Z0-9]{5}$/.test(clean)){gState.err='';gState.pagesCode=clean;guestDraw();return}   // Raumcode des Live-Raums -> Web-App
  const m=String(raw).toUpperCase().replace(/[^A-Z0-9]/g,'-').split('-').filter(Boolean);
  if(!DB){gState.err=window.claude?'Bitte melde dich bei claude.ai an, dann geht es hier weiter.':'Die Gast-Ansicht läuft nur auf claude.ai.';guestDraw();return}
  const code=m[0],nr=m[1],secret=m[2];
@@ -1111,8 +1169,12 @@ function guestDraw(){
   const cl=st.claims||{};
   v.innerHTML=`<h2>${esc(pub.titel)}</h2><div class="card"><h3>Wer bist du?</h3><p class="muted">Wähle nur deine eigene Figur. Danach siehst du nur dein Heft.</p><div class="names">${(pub.figuren||[]).map(f=>`<button data-fbpick="${esc(f.id)}" ${cl[f.id]?'disabled':''}><b>${esc(f.spieler||f.name)}</b><span class="muted small">${esc(f.name)}, ${esc(f.rolle)}${cl[f.id]?' · schon vergeben':''}</span></button>`).join('')}</div>${st.err?`<p role="alert">${esc(st.err)}</p>`:''}</div>`;
   v.querySelectorAll('[data-fbpick]').forEach(b=>b.onclick=()=>fbGuestPick(b.dataset.fbpick));return}
+ if(st.pagesCode&&!st.fb){
+  const u=PAGES_URL+'?raum='+encodeURIComponent(st.pagesCode);
+  v.innerHTML=`<h2>Ich bin Gast</h2><div class="card"><p>Der Live-Raum <b>${esc(st.pagesCode)}</b> läuft in der Mordsdinner-Web-App. Tipp auf den Knopf, dort wählst du deine Figur.</p><a class="primary" href="${esc(u)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;text-decoration:none">Zum Live-Raum</a><p class="muted small" style="margin-top:12px">Am einfachsten scannst du beim nächsten Mal den QR-Code bei der Spielleitung mit der Handykamera.</p><button class="ghost" id="gback" style="margin-top:8px">Anderen Code eingeben</button></div>`;
+  const b=$('#gback');if(b)b.onclick=()=>{st.pagesCode='';guestDraw()};return}
  if(!pub||!st.fid){
-  v.innerHTML=`<h2>Ich bin Gast</h2><div class="card"><p>Gib den persönlichen Code ein, den du von der Spielleitung bekommen hast.</p><label class="f" for="gcode">Code</label><input id="gcode" autocomplete="off" autocapitalize="characters" placeholder="KXPM-2-H7Q2VN" value="${esc(st.code?[st.code,String(+String(st.fid||'c').slice(1)||''),st.secret].join('-'):'')}"><div class="row" style="margin-top:12px"><button class="primary" id="gjoin">Beitreten</button></div>${st.err?`<p role="alert">${esc(st.err)}</p>`:''}</div>`;
+  v.innerHTML=`<h2>Ich bin Gast</h2><div class="card"><p>Gib den Raumcode ein, den du von der Spielleitung bekommen hast (5 Zeichen). Noch einfacher: den QR-Code bei der Spielleitung mit der Handykamera scannen.</p><label class="f" for="gcode">Raumcode</label><input id="gcode" autocomplete="off" autocapitalize="characters" placeholder="K7QM2" value="${esc(st.code?[st.code,String(+String(st.fid||'c').slice(1)||''),st.secret].join('-'):'')}"><div class="row" style="margin-top:12px"><button class="primary" id="gjoin">Beitreten</button></div>${st.err?`<p role="alert">${esc(st.err)}</p>`:''}</div>`;
   const j=$('#gjoin');if(j)j.onclick=()=>guestJoin($('#gcode').value);return}
  const f=(pub.figuren||[]).find(x=>x.id===st.fid)||{};
  const PH=['Vorbereitung','Begrüßung','Runde 1','Runde 2','Runde 3','Abstimmung','Auflösung'];
@@ -1376,6 +1438,14 @@ DEMO.paket=buildPaket(DEMO,{stil:'landhaus',motto:'Im Wein liegt Wahrheit – un
 renderSetup();
 if(S.game&&location.hash==='#spiel')show('game');
 if(FBM()&&new URLSearchParams(location.search).get('raum'))show('guest');
+/* Fall kommt per Link von claude.ai ("Live-Raum eröffnen"): übernehmen und den Raum gleich eröffnen */
+if(location.hash.startsWith('#fall='))unpackGame(location.hash.slice(6)).then(g=>{
+ if(!g||!Array.isArray(g.figuren)||!Array.isArray(g.hinweise))throw 0;
+ history.replaceState(null,'',location.pathname+location.search);
+ const old=S.fb;S.fb=null;
+ if(old&&FBM())Net.init().then(a=>a.remove(fbP(old.code))).catch(()=>{});
+ S.game=g;S.phase=0;S.votes={};S.revealed=false;S.tab='leiter';save();show('game');
+ if(FBM())fbOpenRoom()}).catch(()=>flash('Der Fall aus dem Link konnte nicht geladen werden. Speichere ihn auf claude.ai als Datei und öffne ihn hier mit „Fall laden“.'));
 }
 </script>
 </body>
