@@ -1015,8 +1015,12 @@ function fbPublish(){
 const fbPush=()=>fbQueue(fbPushNow);
 async function fbPushNow(){
  const L=S.fb,g=G();if(!L||!fbApi||!g)return;const round=visRound();
+ const claims=(await fbApi.get(fbP(L.code)+'/claims'))||{};
  for(const [uid,p] of Object.entries(fbPlayers)){
   if(!p||!p.pub||!p.fig)continue;const f=g.figuren.find(x=>x.id===p.fig);if(!f)continue;
+  if(claims[p.fig]!==uid){                              // Rolle nur an den Gast, der die Figur wirklich belegt hat
+   if(L.sent&&L.sent[uid]){await fbApi.remove(fbP(L.code)+'/cards/'+uid);delete L.sent[uid];save()}
+   continue}
   const sig=round+'|'+p.pub.x+p.pub.y+'|'+p.fig;if((L.sent||{})[uid]===sig)continue;
   const key=await Net.shared(L.priv,p.pub);
   const b=(g.hefte||{})[f.id]||{},base=Object.assign({},b);delete base.runden;
@@ -1078,22 +1082,34 @@ async function fbGuestJoin(code){
     try{localStorage.setItem('mordsdinner-fbgast',JSON.stringify({code,f:vr.fig,k:vr.secret}))}catch(e){}}
   }catch(e){gState.bad=true;gState.fidPre=vr.fig}}
   gUnsub.push(fbApi.listen(fbP(code)+'/public',v=>{gState.pub=v;guestDraw()}));
-  gUnsub.push(fbApi.listen(fbP(code)+'/claims',v=>{gState.claims=v||{};const mine=Object.keys(gState.claims).find(k=>gState.claims[k]===gState.uid);if(mine&&!gState.fid)fbGuestPick(mine,true);else guestDraw()}));
+  gUnsub.push(fbApi.listen(fbP(code)+'/claims',v=>{gState.claims=v||{};const mine=Object.keys(gState.claims).find(k=>gState.claims[k]===gState.uid);
+   if(gState.fid&&!gState.picking&&gState.claims[gState.fid]!==gState.uid){            // Spielleitung hat die Figur freigegeben
+    gState.fid=null;gState.parts={};gState.show=false;gState.confirm=null;gState.err='Die Spielleitung hat deine Figur freigegeben. Wähle bitte neu.';
+    fbApi.remove(fbP(code)+'/players/'+fbApi.uid).catch(()=>{});guestDraw();return}
+   if(mine&&!gState.fid&&!gState.picking)fbGuestPick(mine,true);else guestDraw()}));
   gUnsub.push(fbApi.listen(fbP(code)+'/cards/'+fbApi.uid,async v=>{
-   if(!v||!v.parts){gState.parts=gState.vorab?{0:gState.vorab}:{};guestDraw();return}
+   if(!v||!v.parts||(gState.fid&&v.fig!==gState.fid)){gState.parts=gState.vorab?{0:gState.vorab}:{};guestDraw();return}
    try{const key=await Net.shared(gState.keys.priv,gState.hostPub),parts={};for(const [r,b] of Object.entries(v.parts))parts[r]=await Net.open(key,b);if(!parts[0]&&gState.vorab)parts[0]=gState.vorab;gState.parts=parts;gState.bad=false}catch(e){gState.bad=true}
    guestDraw()}));
   if(!gState.vorabReq){try{localStorage.setItem('mordsdinner-fbgast',JSON.stringify({code}))}catch(e){}}
   guestDraw()
  }catch(e){gState.err='Keine Verbindung: '+(e.message||e);guestDraw()}}
 async function fbGuestPick(figId,rejoin){
+ gState.picking=true;gState.confirm=null;
  try{
   if(!rejoin)await fbApi.set(fbP(gState.code)+'/claims/'+figId,fbApi.uid);
   await fbApi.set(fbP(gState.code)+'/players/'+fbApi.uid,{fig:figId,pub:gState.keys.pub,joined:Date.now()});
   gState.fid=figId;gState.err='';
   try{const sv=JSON.parse(localStorage.getItem('mordsdinner-fbvote-'+gState.code)||'null');if(sv&&sv.fig===figId)gState.myVote=sv}catch(e){}
  }catch(e){gState.err='Diese Figur ist leider schon vergeben.'}
- guestDraw()}
+ gState.picking=false;guestDraw()}
+/* Falsche Figur erwischt: vor Spielbeginn selbst neu wählen, danach nur über die Spielleitung ("freigeben") */
+async function fbGuestSwitch(){
+ const fid=gState.fid;if(!fid)return;gState.picking=true;
+ try{await fbApi.remove(fbP(gState.code)+'/claims/'+fid)}catch(e){}
+ try{await fbApi.remove(fbP(gState.code)+'/players/'+fbApi.uid)}catch(e){}
+ try{localStorage.removeItem('mordsdinner-fbvote-'+gState.code)}catch(e){}
+ Object.assign(gState,{fid:null,parts:{},show:false,myVote:null,confirm:null,err:'',picking:false});guestDraw()}
 async function fbGuestVote(target){
  const pub=gState.pub||{};
  try{
@@ -1103,7 +1119,7 @@ async function fbGuestVote(target){
   gState.err=''}catch(e){gState.err='Stimme konnte nicht gesendet werden.'}
  guestDraw()}
 async function fbGuestLeave(){
- try{if(gState.fid){await fbApi.remove(fbP(gState.code)+'/players/'+fbApi.uid);await fbApi.remove(fbP(gState.code)+'/cards/'+fbApi.uid);await fbApi.remove(fbP(gState.code)+'/claims/'+gState.fid)}}catch(e){}
+ if(gState.fid){try{await fbApi.remove(fbP(gState.code)+'/claims/'+gState.fid)}catch(e){}try{await fbApi.remove(fbP(gState.code)+'/players/'+fbApi.uid)}catch(e){}}
  try{localStorage.removeItem('mordsdinner-fbgast');localStorage.removeItem('mordsdinner-fbvote-'+gState.code)}catch(e){}
  for(const u of gUnsub)try{u()}catch(e){}gUnsub=[];fbGuestStart.skip=true;gState={pub:null,parts:{},err:'',show:false,fb:true,claims:{}};guestDraw()}
 
@@ -1167,8 +1183,12 @@ function guestDraw(){
    v.innerHTML=`<h2>Ich bin Gast</h2><div class="card"><p>Gib den Raumcode ein, den du von der Spielleitung bekommen hast.</p><label class="f" for="gcode">Raumcode</label><input id="gcode" autocomplete="off" autocapitalize="characters" maxlength="8" placeholder="K7QM2" value="${esc(st.code||'')}"><div class="row" style="margin-top:12px"><button class="primary" id="gjoin">Beitreten</button></div>${st.err?`<p role="alert">${esc(st.err)}</p>`:''}</div>`;
    const j=$('#gjoin');if(j)j.onclick=()=>fbGuestJoin($('#gcode').value);return}
   const cl=st.claims||{};
-  v.innerHTML=`<h2>${esc(pub.titel)}</h2><div class="card"><h3>Wer bist du?</h3><p class="muted">Wähle nur deine eigene Figur. Danach siehst du nur dein Heft.</p><div class="names">${(pub.figuren||[]).map(f=>`<button data-fbpick="${esc(f.id)}" ${cl[f.id]?'disabled':''}><b>${esc(f.spieler||f.name)}</b><span class="muted small">${esc(f.name)}, ${esc(f.rolle)}${cl[f.id]?' · schon vergeben':''}</span></button>`).join('')}</div>${st.err?`<p role="alert">${esc(st.err)}</p>`:''}</div>`;
-  v.querySelectorAll('[data-fbpick]').forEach(b=>b.onclick=()=>fbGuestPick(b.dataset.fbpick));return}
+  if(st.confirm&&!cl[st.confirm]){                       // Nachfrage, damit niemand aus Versehen eine fremde Figur nimmt
+   const f=(pub.figuren||[]).find(x=>x.id===st.confirm)||{};
+   v.innerHTML=`<h2>${esc(pub.titel)}</h2><div class="card"><h3>Bist das wirklich du?</h3><p class="big" style="white-space:normal"><b>${esc(f.spieler||f.name)}</b></p><p>Du spielst <b>${esc(f.name)}</b>, ${esc(f.rolle)}.</p><p class="muted small">Danach siehst du das geheime Heft dieser Figur. Nimm nur deine eigene.</p><div class="row" style="margin-top:12px"><button class="primary" id="gyes">Ja, das bin ich</button><button class="ghost" id="gno">Zurück</button></div></div>`;
+   $('#gyes').onclick=()=>fbGuestPick(st.confirm);$('#gno').onclick=()=>{st.confirm=null;guestDraw()};return}
+  v.innerHTML=`<h2>${esc(pub.titel)}</h2><div class="card"><h3>Wer bist du?</h3><p class="muted">Wähle nur deine eigene Figur. Danach siehst du nur dein Heft.</p><div class="names">${(pub.figuren||[]).map(f=>`<button data-fbpick="${esc(f.id)}" ${cl[f.id]?'disabled':''}><b>${esc(f.spieler||f.name)}</b><span class="muted small">${esc(f.name)}, ${esc(f.rolle)}${cl[f.id]?' · schon vergeben':''}</span></button>`).join('')}</div>${st.err?`<p role="alert">${esc(st.err)}</p>`:''}<p class="muted small" style="margin-top:12px">Deine Figur ist schon vergeben? Sag der Spielleitung Bescheid, sie kann sie wieder freigeben.</p></div>`;
+  v.querySelectorAll('[data-fbpick]').forEach(b=>b.onclick=()=>{st.confirm=b.dataset.fbpick;st.err='';guestDraw()});return}
  if(st.pagesCode&&!st.fb){
   const u=PAGES_URL+'?raum='+encodeURIComponent(st.pagesCode);
   v.innerHTML=`<h2>Ich bin Gast</h2><div class="card"><p>Der Live-Raum <b>${esc(st.pagesCode)}</b> läuft in der Mordsdinner-Web-App. Tipp auf den Knopf, dort wählst du deine Figur.</p><a class="primary" href="${esc(u)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;text-decoration:none">Zum Live-Raum</a><p class="muted small" style="margin-top:12px">Am einfachsten scannst du beim nächsten Mal den QR-Code bei der Spielleitung mit der Handykamera.</p><button class="ghost" id="gback" style="margin-top:8px">Anderen Code eingeben</button></div>`;
@@ -1190,8 +1210,11 @@ function guestDraw(){
  if((pub.hinweise||[]).length)h+=`<div class="card"><h3>Hinweise der Spielleitung</h3><div class="clues">${pub.hinweise.map(gClue).join('')}</div></div>`;
  const own=Object.keys(st.parts||{}).filter(k=>k!=='0').sort().flatMap(k=>st.parts[k].eigene||[]);
  if(own.length)h+=`<div class="card"><h3>Dein Hinweis</h3><p class="muted small">Bring ihn ein, wenn die Spielleitung es ansagt.</p><div class="clues">${own.map(gClue).join('')}</div></div>`;
- h+=`<div class="card"><h3>Dein Heft</h3>${st.show?`<button id="gtoggle">Verbergen</button><div style="margin-top:12px">${guestBooklet()}</div>`:`<p class="muted">Nur für deine Augen. Zeig das Handy niemandem.</p><button class="primary" id="gtoggle">Heft anzeigen</button>`}</div><p><button class="ghost small" id="gleave">Raum verlassen</button></p>`;
+ h+=`<div class="card"><h3>Dein Heft</h3>${st.show?`<button id="gtoggle">Verbergen</button><div style="margin-top:12px">${guestBooklet()}</div>`:`<p class="muted">Nur für deine Augen. Zeig das Handy niemandem.</p><button class="primary" id="gtoggle">Heft anzeigen</button>`}</div>`;
+ if(st.fb)h+=(pub.phase||0)<=1?`<div class="card"><p style="margin:0">Das ist nicht deine Figur?</p><button class="ghost" id="gswitch" style="margin-top:8px">Falsche Figur, neu wählen</button></div>`:`<p class="muted small">Das ist nicht deine Figur? Sag der Spielleitung Bescheid, sie gibt sie frei, dann wählst du neu.</p>`;
+ h+=`<p><button class="ghost small" id="gleave">Raum verlassen</button></p>`;
  v.innerHTML=h;
+ const sw=$('#gswitch');if(sw)sw.onclick=()=>fbGuestSwitch();
  const t=$('#gtoggle');if(t)t.onclick=()=>{st.show=!st.show;guestDraw()};
  v.querySelectorAll('[data-fbvote]').forEach(b=>b.onclick=()=>fbGuestVote(b.dataset.fbvote));
  const l=$('#gleave');if(l)l.onclick=()=>{if(st.fb){fbGuestLeave();return}try{localStorage.removeItem('mordsdinner-gast')}catch(e){}guestStart()}}
