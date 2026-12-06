@@ -258,18 +258,21 @@ if(window.claude&&typeof claude.use==='function'){
  claude.use('db').then(d=>{DB=d;if(S.game&&!$('#game').classList.contains('hide'))render()}).catch(()=>{});
  claude.use('downloads').then(d=>{downloads=d;if(S.tab==='export'&&S.game)render()}).catch(()=>{});
 }
-/* Eigenbetrieb: läuft die Seite auf dem eigenen Mordsdinner-Server, kommt die KI von dort */
-let SERVER=false,genFall=null;   // genFall: Kennung des Falls, der gerade entsteht (der Server zählt Fälle, nicht Aufrufe)
+/* KI mit Zugangscode: entweder vom eigenen Mordsdinner-Server (gleiche Adresse, SERVER=true)
+   oder vom Cloudflare-Worker unter KI_API (auf GitHub Pages). Leer = keine KI außerhalb von claude.ai. */
+const KI_API='';
+let SERVER=false,genFall=null;   // genFall: Kennung des Falls, der gerade entsteht (gezählt werden Fälle, nicht Aufrufe)
 const newFid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12));
 const curFid=()=>genFall||(S.game?(S.game.fallId||(S.game.fallId=newFid(),save(),S.game.fallId)):newFid());
-if(!window.claude&&/^https?:$/.test(location.protocol))fetch('/api/health').then(r=>r.ok?r.json():null).then(j=>{
- if(!j||!j.ok)return;SERVER=true;
+const kiProbe=b=>fetch(b+'/api/health').then(r=>r.ok?r.json():null).then(j=>!!(j&&j.ok)).catch(()=>false);
+if(!window.claude&&/^https?:$/.test(location.protocol))kiProbe('').then(own=>own?(SERVER=true,''):KI_API?kiProbe(KI_API).then(ok=>ok?KI_API:null):null).then(base=>{
+ if(base===null)return;
  sample=async(prompt,o={})=>{
-  const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json','x-code':(S.code||'').trim(),'x-fall':curFid()},body:JSON.stringify({prompt,tier:o.modelTier||'default'}),signal:o.signal});
-  const d=await r.json().catch(()=>({}));
-  if(r.status===429)throw {code:'rate_limited'};
-  if(r.status===401||r.status===402)throw {code:'not_granted',message:d.error||'Zugangscode ungültig oder aufgebraucht.'};
-  if(!r.ok)throw new Error(d.error||'Serverfehler '+r.status);
+  const r=await fetch(base+'/api/ask',{method:'POST',headers:{'content-type':'application/json','x-code':(S.code||'').trim(),'x-fall':curFid()},body:JSON.stringify({prompt,tier:o.modelTier||'default'}),signal:o.signal});
+  const d=await r.json().catch(()=>({})),st=d.error&&d.status?d.status:r.status;   // der Worker meldet Fehler im JSON (Status 200)
+  if(st===429)throw {code:'rate_limited'};
+  if(st===401||st===402||st===403)throw {code:'not_granted',message:d.error||'Zugangscode ungültig oder aufgebraucht.'};
+  if(st>=400||d.error)throw new Error(d.error||'Serverfehler '+st);
   if(o.onText)o.onText({text:d.text});return d};
  downloads={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:/\.json$/.test(filename)?'application/json':'text/html'}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);return{status:'saved'}}};
  $('#codeBox').classList.remove('hide');$('#code').value=S.code||'';aiNote();if(S.game&&!$('#game').classList.contains('hide'))render();
