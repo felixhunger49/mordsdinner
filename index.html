@@ -259,11 +259,13 @@ if(window.claude&&typeof claude.use==='function'){
  claude.use('downloads').then(d=>{downloads=d;if(S.tab==='export'&&S.game)render()}).catch(()=>{});
 }
 /* Eigenbetrieb: läuft die Seite auf dem eigenen Mordsdinner-Server, kommt die KI von dort */
-let SERVER=false;
+let SERVER=false,genFall=null;   // genFall: Kennung des Falls, der gerade entsteht (der Server zählt Fälle, nicht Aufrufe)
+const newFid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,12));
+const curFid=()=>genFall||(S.game?(S.game.fallId||(S.game.fallId=newFid(),save(),S.game.fallId)):newFid());
 if(!window.claude&&/^https?:$/.test(location.protocol))fetch('/api/health').then(r=>r.ok?r.json():null).then(j=>{
  if(!j||!j.ok)return;SERVER=true;
  sample=async(prompt,o={})=>{
-  const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json','x-code':(S.code||'').trim()},body:JSON.stringify({prompt,tier:o.modelTier||'default'}),signal:o.signal});
+  const r=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json','x-code':(S.code||'').trim(),'x-fall':curFid()},body:JSON.stringify({prompt,tier:o.modelTier||'default'}),signal:o.signal});
   const d=await r.json().catch(()=>({}));
   if(r.status===429)throw {code:'rate_limited'};
   if(r.status===401||r.status===402)throw {code:'not_granted',message:d.error||'Zugangscode ungültig oder aufgebraucht.'};
@@ -525,6 +527,7 @@ async function generate(base,wish){
  if(!sample){aiNote();return}
  const c=base?JSON.parse(JSON.stringify(base.cfgFull)):(syncPlayers(),JSON.parse(JSON.stringify(S.cfg)));
  if(!base&&c.theme==='eigen'&&!c.custom.trim()){$('#customTheme').focus();return}
+ if(base&&base.fallId)genFall=base.fallId;else if(!genFall||base)genFall=newFid();   // nach einem Fehlschlag zählt der neue Versuch als derselbe Fall
  ctrl=new AbortController();show('gen');let wake=null;try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{wake=w;ctrl.signal.addEventListener('abort',()=>w.release().catch(()=>{}))}).catch(()=>{})}catch(x){}$('#live').textContent='';$('#btnAbort').textContent='Abbrechen';$('#btnAbort').onclick=abort;
  $('#steps').innerHTML=STEP_DEFS.map(([id,t,s])=>`<li data-s="${id}"><div><b>${id==='kern'&&base?'Änderungswunsch umsetzen':t}</b><small>${id==='kern'&&base?'auf Basis des bisherigen Falls':s}</small></div></li>`).join('');
  try{
@@ -595,6 +598,7 @@ async function generate(base,wish){
   catch(e){if(ctrl.signal.aborted||/nicht erlaubt/.test(e.message))throw e;g.paket=null;setStep('paket','warn','Konnte nicht erstellt werden. Du kannst es später im Reiter Material nachholen.')}}
   g.spieler=c.players.map((p,i)=>p.name.trim()||'Gast '+(i+1));
   g.qualitaet=F;g.cfgFull=c;g.cfg={theme:themeText(c),diff:c.diff,aud:c.aud,dur:c.dur,knows:c.knows};g.erstellt=new Date().toLocaleDateString('de-DE');
+  g.fallId=genFall;genFall=null;
   S.game=g;S.phase=0;S.votes={};S.revealed=false;S.tab='qualitaet';save();if(wake)wake.release().catch(()=>{});show('game');
  }catch(e){
   if(ctrl&&!ctrl.signal.aborted)ctrl.abort();
